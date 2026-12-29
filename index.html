@@ -7,6 +7,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="if (window.renderMathAll) window.renderMathAll();"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
     tailwind.config = {
@@ -136,7 +139,7 @@
 
       // Multi-teacher accounts (Option B)
       teachers: [
-        { id: 't1', name: 'ครูยุรนันท์ พันธ์คำ', email: 'pormatrix@gmail.com', dept: 'กลุ่มสาระฯ วิทยาศาสตร์และเทคโนโลยี', role: 'ผู้ดูแลระบบ / ครูผู้สอน' },
+        { id: 't1', name: 'ครูยุรนันท์ พรรณขาม', email: 'pormatrix@gmail.com', dept: 'กลุ่มสาระฯ วิทยาศาสตร์และเทคโนโลยี', role: 'ผู้ดูแลระบบ / ครูผู้สอน' },
         { id: 't2', name: 'ครูสมศรี ใจดี', email: 'somsri@ndlp.go.th', dept: 'กลุ่มสาระฯ คณิตศาสตร์', role: 'ครูผู้สอน' },
         { id: 't3', name: 'ครูวิชัย รักษ์เรียน', email: 'wichai@ndlp.go.th', dept: 'กลุ่มสาระฯ ภาษาไทย', role: 'ครูผู้สอน' }
       ],
@@ -5270,7 +5273,7 @@ create policy "proctor_logs_policy" on public.proctor_logs
           <div class="sig-block" style="display:flex;justify-content:flex-end;margin-top:34px;padding-right:24px;">
             <div style="text-align:center;min-width:220px;">
               <div style="margin-bottom:24px;">ลงชื่อ .................................................... ครูผู้สอน</div>
-              <div style="font-weight:600;">(${escapeHtml(teacher.name || 'ครูยุรนันท์ พันธ์คำ')})</div>
+              <div style="font-weight:600;">(${escapeHtml(teacher.name || 'ครูยุรนันท์ พรรณขาม')})</div>
               <div style="font-size:11px;color:#475569;">${escapeHtml(teacher.dept || 'กลุ่มสาระฯ วิทยาศาสตร์และเทคโนโลยี')}</div>
               <div style="font-size:11px;color:#475569;">โรงเรียนบ้านห้วยลาด</div>
             </div>
@@ -5467,19 +5470,58 @@ create policy "proctor_logs_policy" on public.proctor_logs
       const btnAiGen = document.getElementById('btn-ai-gen');
       if (btnAiGen) {
         btnAiGen.addEventListener('click', () => {
-          const geminiPrompt = `สร้างข้อสอบปรนัย 4 ตัวเลือก จำนวน 5 ข้อ จากไฟล์สื่อการสอนที่แนบ โดยตอบกลับเป็น JSON Array เท่านั้น ตามโครงสร้างนี้:
+          const geminiPrompt = `สร้างข้อสอบจำนวน 5 ข้อ จากไฟล์สื่อการสอนที่แนบ โดยตอบกลับเป็น JSON Array เท่านั้น รองรับ 6 ประเภทข้อสอบ (ระบุฟิลด์ "type") ตามโครงสร้างนี้:
 [
   {
-    "subject": "ชีววิทยา",
-    "grade": "ม.4",
-    "unit": "ชื่อหน่วยการเรียนรู้",
-    "bloom": "วิเคราะห์ (Analyze)",
-    "indicator": "ว 1.2 ม.4/4",
-    "stem": "คำถาม...",
-    "choices": ["ตัวเลือก ก", "ตัวเลือก ข", "ตัวเลือก ค", "ตัวเลือก ง"],
+    "type": "mcq",
+    "unit": "ชื่อหน่วย", "bloom": "วิเคราะห์ (Analyze)", "indicator": "ว 1.2 ม.4/4",
+    "stem": "คำถามปรนัย 4 ตัวเลือก...",
+    "choices": ["ก", "ข", "ค", "ง"],
     "correctIndex": 0
+  },
+  {
+    "type": "image_mcq",
+    "unit": "ชื่อหน่วย", "bloom": "วิเคราะห์ (Analyze)", "indicator": "ว 1.2 ม.4/1",
+    "image": "https://example.com/diagram.png",
+    "stem": "จากภาพ จงตอบคำถาม...",
+    "choices": ["ก", "ข", "ค", "ง"],
+    "correctIndex": 0
+  },
+  {
+    "type": "multi_select",
+    "unit": "ชื่อหน่วย", "bloom": "ประยุกต์ใช้ (Apply)", "indicator": "ว 1.2 ม.4/3",
+    "stem": "ข้อใดถูกต้องบ้าง (เลือกได้มากกว่า 1 ข้อ)",
+    "choices": ["ก", "ข", "ค", "ง"],
+    "correctIndices": [0, 2]
+  },
+  {
+    "type": "true_false",
+    "unit": "ชื่อหน่วย", "bloom": "จำ (Remember)", "indicator": "ว 1.1 ม.4/1",
+    "stem": "ข้อความนี้ถูกหรือผิด...",
+    "correctBool": true
+  },
+  {
+    "type": "matching",
+    "unit": "ชื่อหน่วย", "bloom": "เข้าใจ (Understand)", "indicator": "ว 1.2 ม.4/1",
+    "stem": "จงจับคู่ข้อความให้สัมพันธ์กัน",
+    "pairs": [
+      { "left": "รายการซ้าย 1", "right": "คำตอบขวา 1" },
+      { "left": "รายการซ้าย 2", "right": "คำตอบขวา 2" }
+    ]
+  },
+  {
+    "type": "pisa_essay",
+    "unit": "ชื่อหน่วย", "bloom": "ประเมินค่า (Evaluate)", "indicator": "ว 1.2 ม.4/2",
+    "passage": "บริบทหรือสถานการณ์ (ถ้ามี)",
+    "stem": "คำถามอัตนัย... (5 คะแนน)",
+    "rubric": "เกณฑ์การให้คะแนน..."
   }
-]`;
+]
+
+กติกาสำคัญสำหรับสมการคณิตศาสตร์ / ฟิสิกส์ / เคมี:
+- หากมีสมการหรือสูตร ให้เขียนด้วยรูปแบบ LaTeX ครอบด้วย $...$ (ในบรรทัด) หรือ $$...$$ (แยกบรรทัด)
+- ภายใน JSON ต้อง escape เครื่องหมาย backslash ทุกตัวเป็นสองตัว (\\) เสมอ เช่น "$\\frac{x^2 + 1}{2}$", "$\\sqrt{x}$", "$\\text{H}_2\\text{O}$" เพื่อไม่ให้ JSON ผิดพลาด
+- ตอบกลับเฉพาะ JSON Array ที่ถูกต้องพร้อมนำไป JSON.parse() ได้ทันที`;
           const sampleJson = JSON.stringify([
             {
               subject: "ชีววิทยา",
@@ -5546,24 +5588,43 @@ create policy "proctor_logs_policy" on public.proctor_logs
               const aiSubject = (document.getElementById('ai-save-subject')?.value || '').trim() || 'ชีววิทยา';
               const aiGrade = document.getElementById('ai-save-grade')?.value || 'ม.4';
               const aiYear = (document.getElementById('ai-save-year')?.value || '').trim() || state.settings.academicYear || '2569';
+              const allowedTypes = ['mcq', 'image_mcq', 'multi_select', 'true_false', 'matching', 'pisa_essay'];
               for (let idx = 0; idx < list.length; idx++) {
                 const item = list[idx];
-                if (!item || !item.stem || !Array.isArray(item.choices) || item.choices.length < 2) continue;
+                if (!item || !item.stem) continue;
+                let qType = allowedTypes.includes(item.type) ? item.type : (Array.isArray(item.pairs) ? 'matching' : (typeof item.correctBool === 'boolean' ? 'true_false' : (Array.isArray(item.correctIndices) ? 'multi_select' : (item.rubric ? 'pisa_essay' : (item.image ? 'image_mcq' : 'mcq')))));
                 const qObj = {
                   id: 'q' + Date.now() + '_' + idx,
                   ownerId: state.currentTeacherId,
                   subject: aiSubject,
                   grade: aiGrade,
                   academicYear: aiYear,
-                  unit: item.unit || `${aiSubject} ${aiGrade}`, 
-                  type: 'mcq',
+                  unit: item.unit || `${aiSubject} ${aiGrade}`,
+                  type: qType,
                   bloom: item.bloom || 'เข้าใจ (Understand)',
-                  indicator: item.indicator || 'ว 1.2 ม.4/1',
-                  stem: item.stem,
-                  choices: item.choices,
-                  correctIndex: typeof item.correctIndex === 'number' ? item.correctIndex : 0,
+                  indicator: item.indicator || '',
+                  stem: String(item.stem).trim(),
                   selectedInExam: true
                 };
+                if (qType === 'mcq' || qType === 'image_mcq') {
+                  if (!Array.isArray(item.choices) || item.choices.length < 2) continue;
+                  qObj.choices = item.choices.map(c => String(c));
+                  qObj.correctIndex = typeof item.correctIndex === 'number' ? item.correctIndex : 0;
+                  if (qType === 'image_mcq' && item.image) qObj.image = String(item.image).trim();
+                } else if (qType === 'multi_select') {
+                  if (!Array.isArray(item.choices) || item.choices.length < 2) continue;
+                  qObj.choices = item.choices.map(c => String(c));
+                  qObj.correctIndices = Array.isArray(item.correctIndices) ? item.correctIndices.map(Number).filter(n => !isNaN(n)) : [0];
+                } else if (qType === 'true_false') {
+                  qObj.correctBool = item.correctBool === true || item.correctBool === 'true';
+                } else if (qType === 'matching') {
+                  if (!Array.isArray(item.pairs) || item.pairs.length < 1) continue;
+                  qObj.pairs = item.pairs.map(p => ({ left: String(p.left || '').trim(), right: String(p.right || '').trim() })).filter(p => p.left && p.right);
+                  if (qObj.pairs.length < 1) continue;
+                } else if (qType === 'pisa_essay') {
+                  if (item.passage) qObj.passage = String(item.passage).trim();
+                  qObj.rubric = item.rubric ? String(item.rubric).trim() : '';
+                }
                 if (isTeacherAuth()) {
                   const res = await sbInsertQuestion(qObj);
                   if (res.ok && res.row) {
@@ -5593,53 +5654,140 @@ create policy "proctor_logs_policy" on public.proctor_logs
       const btnAddQ = document.getElementById('btn-add-question');
       if (btnAddQ) {
         btnAddQ.addEventListener('click', () => {
+          const defSub = state.bankFilterSubject !== 'ทั้งหมด' ? state.bankFilterSubject : 'ชีววิทยา';
+          const defGrade = state.bankFilterGrade !== 'ทั้งหมด' ? state.bankFilterGrade : 'ม.4';
+          const defYear = state.bankFilterYear !== 'ทั้งหมด' ? state.bankFilterYear : (state.settings.academicYear || '2569');
+          const defType = ['mcq','image_mcq','multi_select','true_false','matching','pisa_essay'].includes(state.bankFilterType) ? state.bankFilterType : 'mcq';
+
           openModal(`
-            <div class="bg-white dark:bg-navy-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
-              <h3 class="font-heading text-lg font-bold">เพิ่มข้อสอบปรนัยเข้าคลัง</h3>
-              <div class="space-y-2.5 text-sm">
+            <div class="bg-white dark:bg-navy-900 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+              <h3 class="font-heading text-lg font-bold">เพิ่มข้อสอบเข้าคลัง (รองรับทั้ง 6 ประเภท)</h3>
+              <div class="space-y-3 text-sm">
                 <div class="grid grid-cols-3 gap-2">
                   <select id="new-q-grade" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800">
-                    <option value="ม.1">ม.1</option>
-                    <option value="ม.2">ม.2</option>
-                    <option value="ม.3">ม.3</option>
-                    <option value="ม.4" selected>ม.4</option>
-                    <option value="ม.5">ม.5</option>
-                    <option value="ม.6">ม.6</option>
+                    ${['ม.1','ม.2','ม.3','ม.4','ม.5','ม.6'].map(g => `<option value="${g}" ${defGrade === g ? 'selected' : ''}>${g}</option>`).join('')}
                   </select>
-                  <input id="new-q-subject" type="text" value="ชีววิทยา" placeholder="ชื่อวิชา" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
-                  <input id="new-q-year" type="text" value="${escapeHtml(state.settings.academicYear || '2569')}" placeholder="ปีการศึกษา" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
+                  <input id="new-q-subject" type="text" value="${escapeHtml(defSub)}" placeholder="ชื่อวิชา" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
+                  <input id="new-q-year" type="text" value="${escapeHtml(defYear)}" placeholder="ปีการศึกษา" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
                 </div>
-                <input id="new-q-stem" type="text" placeholder="พิมพ์คำถาม..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
-                <input id="new-q-c1" type="text" placeholder="ตัวเลือก ก (คำตอบที่ถูก)" class="w-full px-3 py-2 rounded-xl border border-emerald-400 bg-emerald-50/40 dark:bg-navy-800" />
-                <input id="new-q-c2" type="text" placeholder="ตัวเลือก ข" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
-                <input id="new-q-c3" type="text" placeholder="ตัวเลือก ค" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
-                <input id="new-q-c4" type="text" placeholder="ตัวเลือก ง" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
+                <div>
+                  <label class="block text-xs font-heading text-slate-500 mb-1">ประเภทข้อสอบ</label>
+                  <select id="new-q-type" class="w-full px-3 py-2 rounded-xl border border-gold-400 bg-slate-50 dark:bg-navy-800 font-heading">
+                    <option value="mcq" ${defType === 'mcq' ? 'selected' : ''}>ปรนัย 4 ตัวเลือก (mcq)</option>
+                    <option value="image_mcq" ${defType === 'image_mcq' ? 'selected' : ''}>ข้อสอบพร้อมรูปภาพ (image_mcq)</option>
+                    <option value="multi_select" ${defType === 'multi_select' ? 'selected' : ''}>เลือกหลายคำตอบ (multi_select)</option>
+                    <option value="true_false" ${defType === 'true_false' ? 'selected' : ''}>ถูก–ผิด (true_false)</option>
+                    <option value="matching" ${defType === 'matching' ? 'selected' : ''}>จับคู่ (matching)</option>
+                    <option value="pisa_essay" ${defType === 'pisa_essay' ? 'selected' : ''}>สถานการณ์ PISA / อัตนัย (pisa_essay)</option>
+                  </select>
+                </div>
+                <textarea id="new-q-stem" rows="2" placeholder="พิมพ์คำถาม... (ใส่สมการ LaTeX ด้วย $...$ ได้เลย)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800"></textarea>
+                <div id="new-q-dynamic-fields" class="space-y-2"></div>
               </div>
-              <div class="flex justify-end gap-2">
+              <div class="flex justify-end gap-2 pt-1">
                 <button id="modal-close-btn" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-navy-700 text-sm">ยกเลิก</button>
                 <button id="confirm-add-q" class="px-4 py-2 rounded-xl bg-navy-800 text-gold-300 font-heading text-sm font-semibold">บันทึกข้อสอบ</button>
               </div>
             </div>
           `);
           bindModalClose();
+
+          const typeSel = document.getElementById('new-q-type');
+          const dynBox = document.getElementById('new-q-dynamic-fields');
+          const renderTypeFields = () => {
+            const t = typeSel.value;
+            if (t === 'mcq' || t === 'image_mcq') {
+              dynBox.innerHTML = `
+                ${t === 'image_mcq' ? `<input id="new-q-image" type="url" placeholder="วาง URL รูปภาพ (https://...)" class="w-full px-3 py-2 rounded-xl border border-sky-400 bg-sky-50/40 dark:bg-navy-800" />` : ''}
+                <div class="text-xs text-slate-500">เลือกวงกลมหน้าข้อที่เป็นคำตอบที่ถูกต้อง</div>
+                ${['ก', 'ข', 'ค', 'ง'].map((lbl, i) => `
+                  <label class="flex items-center gap-2">
+                    <input type="radio" name="new-q-correct" value="${i}" ${i === 0 ? 'checked' : ''} class="accent-emerald-600" />
+                    <input id="new-q-c${i + 1}" type="text" placeholder="ตัวเลือก ${lbl}" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
+                  </label>
+                `).join('')}
+              `;
+            } else if (t === 'multi_select') {
+              dynBox.innerHTML = `
+                <div class="text-xs text-slate-500">ติ๊กเลือกทุกข้อที่เป็นคำตอบที่ถูกต้อง (ได้มากกว่า 1 ข้อ)</div>
+                ${['ก', 'ข', 'ค', 'ง'].map((lbl, i) => `
+                  <label class="flex items-center gap-2">
+                    <input type="checkbox" class="new-q-mcorrect accent-emerald-600" value="${i}" ${i === 0 ? 'checked' : ''} />
+                    <input id="new-q-c${i + 1}" type="text" placeholder="ตัวเลือก ${lbl}" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
+                  </label>
+                `).join('')}
+              `;
+            } else if (t === 'true_false') {
+              dynBox.innerHTML = `
+                <div class="text-xs text-slate-500 mb-1">เฉลยคำตอบ</div>
+                <select id="new-q-tf" class="w-full px-3 py-2 rounded-xl border border-emerald-400 bg-emerald-50/40 dark:bg-navy-800">
+                  <option value="true">ถูก (True)</option>
+                  <option value="false">ผิด (False)</option>
+                </select>
+              `;
+            } else if (t === 'matching') {
+              dynBox.innerHTML = `
+                <div class="text-xs text-slate-500">กรอกคู่ข้อความ ซ้าย ↔ ขวา (เว้นว่างได้หากใช้ไม่ครบ 4 คู่)</div>
+                ${[1, 2, 3, 4].map(n => `
+                  <div class="grid grid-cols-2 gap-2">
+                    <input id="new-q-ml${n}" type="text" placeholder="รายการซ้าย ${n}" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
+                    <input id="new-q-mr${n}" type="text" placeholder="คำตอบขวา ${n}" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
+                  </div>
+                `).join('')}
+              `;
+            } else if (t === 'pisa_essay') {
+              dynBox.innerHTML = `
+                <textarea id="new-q-passage" rows="2" placeholder="บริบท/สถานการณ์ (ถ้ามี)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800"></textarea>
+                <textarea id="new-q-rubric" rows="2" placeholder="เกณฑ์การตรวจให้คะแนน (Rubric)..." class="w-full px-3 py-2 rounded-xl border border-amber-400 bg-amber-50/40 dark:bg-navy-800"></textarea>
+                <div class="text-[11px] text-slate-400">เคล็ดลับ: ระบุคะแนนเต็มในช่องคำถาม เช่น "(5 คะแนน)" เพื่อให้หน้าตรวจข้อสอบตั้งคะแนนเต็มให้อัตโนมัติ</div>
+              `;
+            }
+          };
+          renderTypeFields();
+          typeSel.addEventListener('change', renderTypeFields);
+
           document.getElementById('confirm-add-q').addEventListener('click', async () => {
             const stem = document.getElementById('new-q-stem').value.trim();
             if (!stem) { showToast('กรุณากรอกคำถาม', 'warning'); return; }
             const qGrade = document.getElementById('new-q-grade').value || 'ม.4';
             const qSubject = document.getElementById('new-q-subject').value.trim() || 'ชีววิทยา';
             const qYear = document.getElementById('new-q-year').value.trim() || state.settings.academicYear || '2569';
+            const qType = typeSel.value || 'mcq';
             const qObj = {
               id: 'q' + Date.now(), ownerId: state.currentTeacherId, subject: qSubject, grade: qGrade, academicYear: qYear,
-              unit: `${qSubject} ${qGrade}`, type: 'mcq', bloom: 'เข้าใจ (Understand)', indicator: '',
-              stem,
-              choices: [
-                document.getElementById('new-q-c1').value.trim() || 'ตัวเลือก ก',
-                document.getElementById('new-q-c2').value.trim() || 'ตัวเลือก ข',
-                document.getElementById('new-q-c3').value.trim() || 'ตัวเลือก ค',
-                document.getElementById('new-q-c4').value.trim() || 'ตัวเลือก ง'
-              ],
-              correctIndex: 0, selectedInExam: true
+              unit: `${qSubject} ${qGrade}`, type: qType, bloom: 'เข้าใจ (Understand)', indicator: '',
+              stem, selectedInExam: true
             };
+            if (qType === 'mcq' || qType === 'image_mcq') {
+              qObj.choices = [1,2,3,4].map(n => (document.getElementById(`new-q-c${n}`)?.value || '').trim() || `ตัวเลือก ${['ก','ข','ค','ง'][n-1]}`);
+              const checkedRadio = document.querySelector('input[name="new-q-correct"]:checked');
+              qObj.correctIndex = checkedRadio ? parseInt(checkedRadio.value, 10) : 0;
+              if (qType === 'image_mcq') {
+                const imgUrl = (document.getElementById('new-q-image')?.value || '').trim();
+                if (!imgUrl) { showToast('กรุณาวาง URL รูปภาพสำหรับข้อสอบพร้อมรูปภาพ', 'warning'); return; }
+                qObj.image = imgUrl;
+              }
+            } else if (qType === 'multi_select') {
+              qObj.choices = [1,2,3,4].map(n => (document.getElementById(`new-q-c${n}`)?.value || '').trim() || `ตัวเลือก ${['ก','ข','ค','ง'][n-1]}`);
+              const idxs = Array.from(document.querySelectorAll('.new-q-mcorrect:checked')).map(el => parseInt(el.value, 10));
+              if (idxs.length === 0) { showToast('กรุณาติ๊กคำตอบที่ถูกอย่างน้อย 1 ข้อ', 'warning'); return; }
+              qObj.correctIndices = idxs;
+            } else if (qType === 'true_false') {
+              qObj.correctBool = (document.getElementById('new-q-tf')?.value || 'true') === 'true';
+            } else if (qType === 'matching') {
+              const pairs = [];
+              for (let n = 1; n <= 4; n++) {
+                const l = (document.getElementById(`new-q-ml${n}`)?.value || '').trim();
+                const r = (document.getElementById(`new-q-mr${n}`)?.value || '').trim();
+                if (l && r) pairs.push({ left: l, right: r });
+              }
+              if (pairs.length === 0) { showToast('กรุณากรอกคู่ข้อความอย่างน้อย 1 คู่', 'warning'); return; }
+              qObj.pairs = pairs;
+            } else if (qType === 'pisa_essay') {
+              const pas = (document.getElementById('new-q-passage')?.value || '').trim();
+              if (pas) qObj.passage = pas;
+              qObj.rubric = (document.getElementById('new-q-rubric')?.value || '').trim();
+            }
             if (isTeacherAuth()) {
               const res = await sbInsertQuestion(qObj);
               if (!res.ok) return;
@@ -6398,6 +6546,22 @@ create policy "proctor_logs_policy" on public.proctor_logs
     // =========================================================================
     // MAIN RENDER LOOP
     // =========================================================================
+    window.renderMathAll = function(targetEl) {
+      if (typeof window.renderMathInElement !== 'function') return;
+      try {
+        window.renderMathInElement(targetEl || document.getElementById('app-root') || document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\(', right: '\\)', display: false },
+            { left: '\\[', right: '\\]', display: true }
+          ],
+          ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'select'],
+          throwOnError: false
+        });
+      } catch (e) {}
+    };
+
     function renderApp() {
       updateHeaderUI();
       const root = document.getElementById('app-root');
@@ -6406,6 +6570,7 @@ create policy "proctor_logs_policy" on public.proctor_logs
       else root.innerHTML = renderStudentPortal();
 
       refreshIcons();
+      window.renderMathAll(root);
       bindEvents();
       renderChartsIfPresent();
     }
