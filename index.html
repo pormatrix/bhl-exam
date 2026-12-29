@@ -3029,6 +3029,18 @@ create policy "proctor_logs_policy" on public.proctor_logs
       return true;
     }
 
+    async function sbDeleteSchedule(id) {
+      if (!isTeacherAuth()) return true;
+      const isUuid = /^[0-9a-f-]{36}$/i.test(String(id));
+      if (!isUuid) return true;
+      const { error } = await supabaseClient.from('exams').delete().eq('id', id);
+      if (error) {
+        showToast('ยกเลิกตารางสอบบน Supabase ไม่สำเร็จ: ' + error.message, 'danger');
+        return false;
+      }
+      return true;
+    }
+
     async function sbSaveStudentAttempt(payload) {
       if (!state.supabaseCfg.connected || !supabaseClient || !state.supabaseCfg.authEmail) return;
       try {
@@ -4030,13 +4042,16 @@ create policy "proctor_logs_policy" on public.proctor_logs
                   <div>วันที่: <strong>${escapeHtml(sc.date)}</strong></div>
                   <div>เวลา: <strong>${escapeHtml(sc.time)} (${sc.durationMin} นาที)</strong></div>
                 </div>
-                <div class="flex items-center justify-between pt-1">
-                  <button data-toggle-sched="${sc.id}" class="px-3.5 py-1.5 rounded-xl text-xs font-heading font-semibold transition ${
-                    sc.active
-                      ? 'bg-rose-100 text-rose-700 hover:bg-rose-200 dark:bg-rose-900/40 dark:text-rose-300'
-                      : 'bg-emerald-600 text-white hover:bg-emerald-700'
-                  }">${sc.active ? 'ปิดห้องสอบ' : 'เปิดห้องสอบ'}</button>
-                  <button data-tmenu="proctor" class="text-xs font-heading text-navy-700 dark:text-gold-300 hover:underline">ไปที่ห้องคุมสอบ →</button>
+                <div class="flex items-center justify-between gap-2 pt-1">
+                  <div class="flex items-center gap-2">
+                    <button data-toggle-sched="${sc.id}" class="px-3.5 py-1.5 rounded-xl text-xs font-heading font-semibold transition ${
+                      sc.active
+                        ? 'bg-amber-100 text-amber-800 hover:bg-amber-200 dark:bg-amber-900/40 dark:text-amber-300'
+                        : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                    }">${sc.active ? 'ปิดห้องสอบ' : 'เปิดห้องสอบ'}</button>
+                    <button data-delete-sched="${sc.id}" class="px-3 py-1.5 rounded-xl text-xs font-heading font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-800 transition">ยกเลิก/ลบ</button>
+                  </div>
+                  <button data-tmenu="proctor" class="text-xs font-heading text-navy-700 dark:text-gold-300 hover:underline whitespace-nowrap">ไปที่ห้องคุมสอบ →</button>
                 </div>
               </div>
             `).join('')}
@@ -5915,6 +5930,43 @@ create policy "proctor_logs_policy" on public.proctor_logs
           }
         });
       }
+
+      // Schedule cancel/delete with confirmation modal
+      document.querySelectorAll('[data-delete-sched]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sid = btn.getAttribute('data-delete-sched');
+          const sc = state.schedules.find(s => s.id === sid);
+          if (!sc) return;
+          const rCode = String(sc.roomCode || '').trim().toUpperCase();
+          const attemptCount = (state.attempts || []).filter(a => String(a.roomCode || '').trim().toUpperCase() === rCode).length;
+          openModal(`
+            <div class="bg-white dark:bg-navy-900 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+              <h3 class="font-heading text-lg font-bold text-rose-700 dark:text-rose-400">ยืนยันยกเลิกและลบตารางสอบ</h3>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 text-sm space-y-1">
+                <div class="font-heading font-semibold">${escapeHtml(sc.title)}</div>
+                <div class="text-xs text-slate-500">รหัสห้องสอบ: <strong class="font-mono">${escapeHtml(sc.roomCode)}</strong> • ชั้น ${escapeHtml(sc.grade || '-')}</div>
+              </div>
+              ${attemptCount > 0 ? `<div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-300 dark:border-amber-700 text-xs text-amber-800 dark:text-amber-200">⚠️ พบข้อมูลการสอบของนักเรียนในห้องนี้ ${attemptCount} รายการ (การลบตารางสอบจะลบห้องสอบออกจากหน้านี้ แต่ข้อมูลคะแนนใน exam_attempts ยังคงอยู่)</div>` : ''}
+              <div class="flex justify-end gap-2">
+                <button id="modal-close-btn" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-navy-700 text-sm">กลับ</button>
+                <button id="confirm-delete-sched" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-heading text-sm font-semibold">ยืนยันยกเลิกตารางสอบ</button>
+              </div>
+            </div>
+          `);
+          bindModalClose();
+          document.getElementById('confirm-delete-sched').addEventListener('click', async () => {
+            const ok = await sbDeleteSchedule(sc.id);
+            if (!ok) return;
+            state.schedules = state.schedules.filter(x => x.id !== sc.id);
+            if (state.proctorRoomFilter === rCode) state.proctorRoomFilter = 'ALL';
+            if (state.gradingRoomFilter === rCode) state.gradingRoomFilter = 'ALL';
+            if (state.reportsRoomFilter === rCode) state.reportsRoomFilter = 'ALL';
+            closeModal();
+            showToast(isTeacherAuth() ? `ยกเลิกและลบตารางสอบ ${sc.roomCode} บน Supabase แล้ว` : `ลบตารางสอบ ${sc.roomCode} แล้ว`, 'info');
+            renderApp();
+          });
+        });
+      });
 
       // Schedule toggles (V2.0 Supabase)
       document.querySelectorAll('[data-toggle-sched]').forEach(btn => {
