@@ -2480,6 +2480,7 @@
       gradingRoomFilter: 'ALL',
       reportsRoomFilter: 'ALL',
       rosterByCode: {},
+      attempts: [],
 
       // Student Exam Runtime State
       studentFlow: {
@@ -2746,7 +2747,7 @@ create policy "proctor_logs_policy" on public.proctor_logs
     function getAvailableRoomCodes() {
       const set = new Set();
       (state.schedules || []).forEach(sc => { if (sc.roomCode) set.add(String(sc.roomCode).trim().toUpperCase()); });
-      (state.students || []).forEach(s => { if (s.roomCode) set.add(String(s.roomCode).trim().toUpperCase()); });
+      (state.attempts || []).forEach(a => { if (a.roomCode) set.add(String(a.roomCode).trim().toUpperCase()); });
       return Array.from(set).sort();
     }
 
@@ -2754,6 +2755,33 @@ create policy "proctor_logs_policy" on public.proctor_logs
       const up = String(code || '').trim().toUpperCase();
       const sc = (state.schedules || []).find(x => String(x.roomCode || '').trim().toUpperCase() === up);
       return sc ? `${up} (${sc.grade || ''} • ${sc.subject || ''})` : up;
+    }
+
+    function getProctorReportRows(roomFilter = 'ALL') {
+      const hasLiveAttempts = Array.isArray(state.attempts) && state.attempts.length > 0;
+      if (!hasLiveAttempts) return state.students;
+      const rf = String(roomFilter || 'ALL').trim().toUpperCase();
+      if (rf === 'ALL') return state.attempts;
+      const roomAttempts = state.attempts.filter(a => String(a.roomCode || '').trim().toUpperCase() === rf);
+      const attemptedCodes = new Set(roomAttempts.map(a => String(a.code || '').trim()).filter(c => c && c !== '-'));
+      const sc = (state.schedules || []).find(x => String(x.roomCode || '').trim().toUpperCase() === rf);
+      const missingRoster = (sc && sc.grade)
+        ? state.students
+            .filter(s => s.room === sc.grade && !attemptedCodes.has(String(s.code || '').trim()))
+            .map(s => ({
+              ...s,
+              roomCode: rf,
+              answered: 0,
+              total: Number(sc.questionCount) || s.total || 30,
+              autoMax: Number(sc.questionCount) || 0,
+              exits: 0,
+              status: 'not_started',
+              scoreAuto: null,
+              scoreEssay: null,
+              submittedAt: null
+            }))
+        : [];
+      return [...roomAttempts, ...missingRoster];
     }
 
     function buildEssaySubmissionsFromAttempts(attRows, scheduleMap) {
@@ -2869,7 +2897,7 @@ create policy "proctor_logs_policy" on public.proctor_logs
             .range(0, 1999);
 
           if (!attErr && Array.isArray(attRows) && attRows.length > 0) {
-            state.students = attRows.map((a, idx) => {
+            state.attempts = attRows.map((a, idx) => {
               const rCode = String(a.room_code || '').trim().toUpperCase();
               const sc = scheduleMap[rCode] || null;
               const rosterInfo = rosterMap[String(a.student_code || '').trim()] || null;
@@ -4007,10 +4035,8 @@ create policy "proctor_logs_policy" on public.proctor_logs
     function renderTeacherProctor() {
       const roomCodes = getAvailableRoomCodes();
       const activeRoom = state.proctorRoomFilter || 'ALL';
-      const roomStudents = activeRoom === 'ALL'
-        ? state.students
-        : state.students.filter(s => String(s.roomCode || '').trim().toUpperCase() === activeRoom);
-      const counts = activeRoom === 'ALL' ? getProctorCounts() : {
+      const roomStudents = getProctorReportRows(activeRoom);
+      const counts = {
         total: roomStudents.length,
         taking: roomStudents.filter(s => s.status === 'taking' || s.status === 'warning').length,
         submitted: roomStudents.filter(s => s.status === 'submitted').length,
@@ -4047,7 +4073,7 @@ create policy "proctor_logs_policy" on public.proctor_logs
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <select id="proctor-room-filter" class="px-3 py-2 rounded-xl bg-white/10 border border-white/25 text-white font-heading text-xs sm:text-sm focus:outline-none">
-                <option value="ALL" class="text-slate-900" ${activeRoom === 'ALL' ? 'selected' : ''}>ทุกห้องสอบ (${state.students.length})</option>
+                <option value="ALL" class="text-slate-900" ${activeRoom === 'ALL' ? 'selected' : ''}>ทุกห้องสอบ (${getProctorReportRows('ALL').length})</option>
                 ${roomCodes.map(rc => `<option value="${escapeHtml(rc)}" class="text-slate-900" ${activeRoom === rc ? 'selected' : ''}>${escapeHtml(getRoomCodeLabel(rc))}</option>`).join('')}
               </select>
               <button id="btn-broadcast-modal" class="px-3.5 py-2 rounded-xl bg-gold-400 hover:bg-gold-300 text-navy-950 font-heading text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
@@ -4326,7 +4352,7 @@ create policy "proctor_logs_policy" on public.proctor_logs
               <div>
                 <label class="block text-xs font-heading text-slate-500 mb-1">กรองตามรหัสห้องสอบ</label>
                 <select id="reports-room-filter" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800 text-sm">
-                  <option value="ALL" ${(state.reportsRoomFilter || 'ALL') === 'ALL' ? 'selected' : ''}>ทุกห้องสอบ (${state.students.length} รายการ)</option>
+                  <option value="ALL" ${(state.reportsRoomFilter || 'ALL') === 'ALL' ? 'selected' : ''}>ทุกห้องสอบ (${getProctorReportRows('ALL').length} รายการ)</option>
                   ${getAvailableRoomCodes().map(rc => `<option value="${escapeHtml(rc)}" ${state.reportsRoomFilter === rc ? 'selected' : ''}>${escapeHtml(getRoomCodeLabel(rc))}</option>`).join('')}
                 </select>
               </div>
@@ -5914,6 +5940,8 @@ create policy "proctor_logs_policy" on public.proctor_logs
           if (es.fromDb && es.attemptId) {
             const res = await sbUpdateEssayScore(es.attemptId, val);
             if (!res.ok) return;
+            const att = (state.attempts || []).find(a => a.id === es.attemptId);
+            if (att) att.scoreEssay = val;
             const stu = state.students.find(s => s.id === es.attemptId);
             if (stu) stu.scoreEssay = val;
             (state.essaySubmissions || []).forEach(x => { if (x.attemptId === es.attemptId) x.score = val; });
@@ -5945,9 +5973,7 @@ create policy "proctor_logs_policy" on public.proctor_logs
       if (btnExpScores) {
         btnExpScores.addEventListener('click', () => {
           const activeRoom = state.reportsRoomFilter || 'ALL';
-          const list = activeRoom === 'ALL'
-            ? state.students
-            : state.students.filter(s => String(s.roomCode || '').trim().toUpperCase() === activeRoom);
+          const list = getProctorReportRows(activeRoom);
           const rows = [['เลขที่', 'รหัสนักเรียน', 'ชื่อ-สกุล', 'ห้อง', 'รหัสห้องสอบ', 'สถานะ', 'ออกหน้าสอบ(ครั้ง)', 'คะแนนปรนัย', 'คะแนนเต็มปรนัย', 'คะแนนอัตนัย', 'คะแนนรวม', 'เวลาที่ส่ง']];
           list.forEach(s => {
             const autoS = (s.scoreAuto !== null && s.scoreAuto !== undefined) ? Number(s.scoreAuto) : null;
