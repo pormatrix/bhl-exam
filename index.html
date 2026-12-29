@@ -2766,6 +2766,7 @@ create policy "proctor_logs_policy" on public.proctor_logs
             roomCode: r.room_code,
             academicYear: r.academic_year || (r.anti_cheat_rules && r.anti_cheat_rules.academicYear) || state.settings.academicYear || '2569',
             questionIds: (r.anti_cheat_rules && Array.isArray(r.anti_cheat_rules.questionIds)) ? r.anti_cheat_rules.questionIds : null,
+            drawCount: (r.anti_cheat_rules && Number(r.anti_cheat_rules.drawCount) > 0) ? Number(r.anti_cheat_rules.drawCount) : null,
             date: r.exam_date || '',
             time: r.exam_time || '',
             durationMin: r.duration_min || 50,
@@ -2863,7 +2864,7 @@ create policy "proctor_logs_policy" on public.proctor_logs
           exam_time: sc.time,
           duration_min: sc.durationMin,
           question_count: sc.questionCount,
-          anti_cheat_rules: { academicYear: sc.academicYear || state.settings.academicYear || '2569', questionIds: Array.isArray(sc.questionIds) ? sc.questionIds : null },
+          anti_cheat_rules: { academicYear: sc.academicYear || state.settings.academicYear || '2569', questionIds: Array.isArray(sc.questionIds) ? sc.questionIds : null, drawCount: Number(sc.drawCount) > 0 ? Number(sc.drawCount) : sc.questionCount },
           is_active: sc.active
         }])
         .select()
@@ -4729,6 +4730,10 @@ create policy "proctor_logs_policy" on public.proctor_logs
       if (state.settings.antiCheatRules.shuffleQuestions) {
         pool.sort(() => Math.random() - 0.5);
       }
+      const examDrawCount = activeExamObj && Number(activeExamObj.drawCount) > 0 ? Number(activeExamObj.drawCount) : 0;
+      if (examDrawCount > 0 && examDrawCount < pool.length) {
+        pool = pool.slice(0, examDrawCount);
+      }
       sf.examQuestions = pool;
       sf.currentIdx = 0;
       sf.answers = {};
@@ -5165,9 +5170,25 @@ create policy "proctor_logs_policy" on public.proctor_logs
                 <button id="btn-copy-gemini-prompt" class="px-3 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-gold-300 font-heading text-xs font-semibold">คัดลอก Prompt สำหรับ Gemini Pro</button>
               </div>
               <p class="text-xs text-slate-500 dark:text-slate-400">
-                1) กดคัดลอก Prompt ด้านบนแล้วนำไปวางพร้อมแนบไฟล์ Word/PDF/PPT ใน <strong>Gemini Pro</strong> ของคุณ → 2) ก๊อปปี้ JSON ที่ได้มาวางด้านล่างแล้วกดนำเข้าคลังข้อสอบได้ทันที (ฟรี 100% ไม่ต้องเสียค่า API)
+                1) กดคัดลอก Prompt แล้วนำไปวางพร้อมแนบไฟล์ใน <strong>Gemini Pro</strong> → 2) กำหนด <strong>วิชา / ระดับชั้น / ปีการศึกษา</strong> แล้ววาง JSON กดนำเข้าได้เลย (ใช้ค่านี้บันทึกให้ทุกข้ออัตโนมัติ)
               </p>
-              <textarea id="ai-json-input" rows="9" class="w-full flex-1 p-3 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-950 font-mono text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-gold-400">${escapeHtml(sampleJson)}</textarea>
+              <div class="grid grid-cols-3 gap-2 text-sm">
+                <div>
+                  <label class="block text-[11px] font-heading text-slate-500 mb-1">วิชา</label>
+                  <input id="ai-save-subject" type="text" value="${escapeHtml(state.bankFilterSubject !== 'ทั้งหมด' ? state.bankFilterSubject : 'ชีววิทยา')}" placeholder="ชื่อวิชา" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-heading text-slate-500 mb-1">ระดับชั้น</label>
+                  <select id="ai-save-grade" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800">
+                    ${['ม.1','ม.2','ม.3','ม.4','ม.5','ม.6'].map(g => `<option value="${g}" ${(state.bankFilterGrade !== 'ทั้งหมด' ? state.bankFilterGrade : 'ม.4') === g ? 'selected' : ''}>${g}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-heading text-slate-500 mb-1">ปีการศึกษา</label>
+                  <input id="ai-save-year" type="text" value="${escapeHtml(state.bankFilterYear !== 'ทั้งหมด' ? state.bankFilterYear : (state.settings.academicYear || '2569'))}" placeholder="เช่น 2569" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
+                </div>
+              </div>
+              <textarea id="ai-json-input" rows="8" class="w-full flex-1 p-3 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-950 font-mono text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-gold-400">${escapeHtml(sampleJson)}</textarea>
               <div class="flex justify-end gap-2">
                 <button id="modal-close-btn" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-navy-700 text-sm">ยกเลิก</button>
                 <button id="confirm-ai-gen" class="px-4 py-2 rounded-xl bg-gold-400 hover:bg-gold-300 text-navy-950 font-heading text-sm font-semibold">นำเข้าข้อสอบเข้าคลังจริง</button>
@@ -5185,16 +5206,19 @@ create policy "proctor_logs_policy" on public.proctor_logs
               const list = Array.isArray(parsed) ? parsed : [parsed];
               let added = 0;
               let savedCloud = 0;
+              const aiSubject = (document.getElementById('ai-save-subject')?.value || '').trim() || 'ชีววิทยา';
+              const aiGrade = document.getElementById('ai-save-grade')?.value || 'ม.4';
+              const aiYear = (document.getElementById('ai-save-year')?.value || '').trim() || state.settings.academicYear || '2569';
               for (let idx = 0; idx < list.length; idx++) {
                 const item = list[idx];
                 if (!item || !item.stem || !Array.isArray(item.choices) || item.choices.length < 2) continue;
                 const qObj = {
                   id: 'q' + Date.now() + '_' + idx,
                   ownerId: state.currentTeacherId,
-                  subject: item.subject || 'ชีววิทยา',
-                  grade: item.grade || 'ม.4',
-                  academicYear: String(item.academicYear || state.settings.academicYear || '2569'),
-                  unit: item.unit || 'นำเข้าจาก Gemini Pro',
+                  subject: aiSubject,
+                  grade: aiGrade,
+                  academicYear: aiYear,
+                  unit: item.unit || `${aiSubject} ${aiGrade}`, 
                   type: 'mcq',
                   bloom: item.bloom || 'เข้าใจ (Understand)',
                   indicator: item.indicator || 'ว 1.2 ม.4/1',
@@ -5393,9 +5417,13 @@ create policy "proctor_logs_policy" on public.proctor_logs
           if (addBtn) {
             addBtn.click();
             const gradeSel = document.getElementById('sc-grade');
-            const subInp = document.getElementById('sc-subject');
+            const subSel = document.getElementById('sc-subject');
             if (gradeSel && state.builderFilterGrade !== 'ทั้งหมด') gradeSel.value = state.builderFilterGrade + '/1';
-            if (subInp && state.builderFilterSubject !== 'ทั้งหมด') subInp.value = state.builderFilterSubject;
+            if (subSel && state.builderFilterSubject !== 'ทั้งหมด') {
+              const targetSub = state.builderFilterSubject.trim();
+              const matchedOpt = Array.from(subSel.options).find(o => o.value.trim().toLowerCase() === targetSub.toLowerCase());
+              if (matchedOpt) subSel.value = matchedOpt.value;
+            }
             const yrInp = document.getElementById('sc-year');
             if (yrInp && state.builderFilterYear !== 'ทั้งหมด') yrInp.value = state.builderFilterYear;
             if (gradeSel) gradeSel.dispatchEvent(new Event('change'));
@@ -5423,8 +5451,15 @@ create policy "proctor_logs_policy" on public.proctor_logs
         btnAddSched.addEventListener('click', () => {
           const defaultCode = 'BHL' + Math.floor(100 + Math.random() * 899);
           const today = new Date().toISOString().slice(0, 10);
+          const uniqueSubjects = Array.from(new Set(
+            getTeacherQuestions().map(q => (q.subject || '').trim()).filter(Boolean)
+          )).sort((a, b) => a.localeCompare(b, 'th'));
+          if (uniqueSubjects.length === 0) uniqueSubjects.push('ชีววิทยา');
+          const subjectOptionsHtml = uniqueSubjects
+            .map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`)
+            .join('');
           openModal(`
-            <div class="bg-white dark:bg-navy-900 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="bg-white dark:bg-navy-900 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
               <h3 class="font-heading text-lg font-bold">สร้างตารางสอบใหม่ (ม.1 – ม.6)</h3>
               <div class="space-y-3 text-sm">
                 <div>
@@ -5433,8 +5468,10 @@ create policy "proctor_logs_policy" on public.proctor_logs
                 </div>
                 <div class="grid grid-cols-3 gap-2">
                   <div>
-                    <label class="block text-xs font-heading text-slate-500 mb-1">วิชา</label>
-                    <input id="sc-subject" type="text" value="ชีววิทยา" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
+                    <label class="block text-xs font-heading text-slate-500 mb-1">วิชา (จากคลัง)</label>
+                    <select id="sc-subject" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800">
+                      ${subjectOptionsHtml}
+                    </select>
                   </div>
                   <div>
                     <label class="block text-xs font-heading text-slate-500 mb-1">ปีการศึกษา</label>
@@ -5462,25 +5499,23 @@ create policy "proctor_logs_policy" on public.proctor_logs
                     <input id="sc-time" type="text" value="09:00 - 09:50" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
                   </div>
                 </div>
-                <div class="grid grid-cols-2 gap-2.5">
+                <div class="grid grid-cols-3 gap-2">
                   <div>
                     <label class="block text-xs font-heading text-slate-500 mb-1">ระยะเวลา (นาที)</label>
                     <input id="sc-dur" type="number" value="50" min="5" max="180" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-heading text-slate-500 mb-1">สุ่มออกจริง (ข้อ)</label>
+                    <input id="sc-draw-count" type="number" value="0" min="1" max="500" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800 font-semibold" />
                   </div>
                   <div>
                     <label class="block text-xs font-heading text-slate-500 mb-1">รหัสเข้าห้องสอบ</label>
                     <input id="sc-code" type="text" value="${defaultCode}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800 font-mono uppercase" />
                   </div>
                 </div>
-                <div class="pt-2 border-t border-slate-200 dark:border-navy-700 space-y-2">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <label class="text-xs font-heading font-semibold text-navy-800 dark:text-gold-300">เลือกข้อสอบสำหรับห้องนี้ (<span id="sc-q-count">0</span> ข้อ)</label>
-                    <div class="flex gap-1.5 text-[11px]">
-                      <button type="button" id="sc-q-all" class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 font-heading font-semibold">เลือกทั้งหมด</button>
-                      <button type="button" id="sc-q-none" class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 dark:bg-navy-800 dark:text-slate-300 font-heading font-semibold">ล้าง</button>
-                    </div>
-                  </div>
-                  <div id="sc-q-list" class="max-h-40 overflow-y-auto space-y-1.5 p-2 rounded-xl bg-slate-50 dark:bg-navy-800/70 border border-slate-200 dark:border-navy-700 text-xs"></div>
+                <div id="sc-set-summary" class="p-3 rounded-xl bg-navy-50 dark:bg-navy-800 border border-navy-200 dark:border-navy-700 text-xs flex items-center justify-between gap-2">
+                  <span class="text-slate-600 dark:text-slate-300">ชุดข้อสอบที่จับคู่ (เฉพาะข้อที่เลือกออกสอบ)</span>
+                  <span id="sc-q-count" class="font-heading font-bold text-navy-900 dark:text-gold-300 whitespace-nowrap">คลัง 0 ข้อ • เลือกออกสอบ 0 ข้อ</span>
                 </div>
               </div>
               <div class="flex justify-end gap-2">
@@ -5491,90 +5526,82 @@ create policy "proctor_logs_policy" on public.proctor_logs
           `);
           bindModalClose();
 
-          const scSubInp = document.getElementById('sc-subject');
+          const scSubSel = document.getElementById('sc-subject');
           const scYrInp = document.getElementById('sc-year');
           const scGrSel = document.getElementById('sc-grade');
-          const scQList = document.getElementById('sc-q-list');
           const scQCount = document.getElementById('sc-q-count');
-          let pickedIds = new Set();
+          const scDrawInp = document.getElementById('sc-draw-count');
 
-          const renderModalQuestions = () => {
-            const sub = (scSubInp.value || '').trim().toLowerCase();
+          const getMatchedPools = () => {
+            const sub = (scSubSel.value || '').trim().toLowerCase();
             const yr = (scYrInp.value || '').trim();
             const gr = (scGrSel.value || '').split('/')[0];
-            const matches = getTeacherQuestions().filter(q => {
-              const sOk = !sub || (q.subject || '').toLowerCase().includes(sub);
-              const yOk = !yr || String(q.academicYear || state.settings.academicYear || '2569') === yr;
-              const gOk = !gr || (q.grade || '').startsWith(gr);
+            const bankMatched = getTeacherQuestions().filter(q => {
+              const sOk = !sub || (q.subject || '').trim().toLowerCase() === sub;
+              const yOk = !yr || String(q.academicYear || state.settings.academicYear || '2569').trim() === yr;
+              const gOk = !gr || (q.grade || '').trim().startsWith(gr);
               return sOk && yOk && gOk;
             });
-            const listToShow = matches.length > 0 ? matches : getTeacherQuestions();
-            if (pickedIds.size === 0) {
-              listToShow.forEach(q => { if (q.selectedInExam) pickedIds.add(q.id); });
-            }
-            const updateCount = () => {
-              if (scQCount) scQCount.textContent = listToShow.filter(q => pickedIds.has(q.id)).length;
-            };
-            scQList.innerHTML = listToShow.length === 0
-              ? '<div class="text-slate-500 text-center py-3">ยังไม่มีข้อสอบในคลัง กรุณาเพิ่มข้อสอบก่อน</div>'
-              : (matches.length === 0 ? '<div class="text-amber-600 dark:text-amber-400 text-[11px] pb-1">ไม่พบข้อสอบที่ตรงเงื่อนไขทั้งหมด จึงแสดงข้อสอบทั้งหมดในคลังให้เลือกแทน</div>' : '')
-                + listToShow.map(q => `
-                  <label class="flex items-start gap-2 p-2 rounded-lg bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700 cursor-pointer">
-                    <input type="checkbox" data-sc-qid="${q.id}" ${pickedIds.has(q.id) ? 'checked' : ''} class="mt-0.5 accent-navy-800 shrink-0" />
-                    <span class="min-w-0">
-                      <span class="font-semibold text-navy-700 dark:text-gold-300">[${escapeHtml(q.subject || '')} ${escapeHtml(q.grade || '')} ปี ${escapeHtml(q.academicYear || state.settings.academicYear || '2569')}]</span>
-                      ${escapeHtml(q.stem)}
-                    </span>
-                  </label>
-                `).join('');
-            scQList.querySelectorAll('[data-sc-qid]').forEach(cb => {
-              cb.addEventListener('change', () => {
-                const qid = cb.getAttribute('data-sc-qid');
-                if (cb.checked) pickedIds.add(qid); else pickedIds.delete(qid);
-                updateCount();
-              });
-            });
-            updateCount();
+            const selectedMatched = bankMatched.filter(q => q.selectedInExam === true);
+            return { bankMatched, selectedMatched };
           };
 
-          renderModalQuestions();
-          scSubInp.addEventListener('input', () => { pickedIds.clear(); renderModalQuestions(); });
-          scYrInp.addEventListener('input', () => { pickedIds.clear(); renderModalQuestions(); });
-          scGrSel.addEventListener('change', () => { pickedIds.clear(); renderModalQuestions(); });
-          document.getElementById('sc-q-all').addEventListener('click', () => {
-            scQList.querySelectorAll('[data-sc-qid]').forEach(cb => { cb.checked = true; pickedIds.add(cb.getAttribute('data-sc-qid')); });
-            if (scQCount) scQCount.textContent = scQList.querySelectorAll('[data-sc-qid]:checked').length;
-          });
-          document.getElementById('sc-q-none').addEventListener('click', () => {
-            scQList.querySelectorAll('[data-sc-qid]').forEach(cb => { cb.checked = false; pickedIds.delete(cb.getAttribute('data-sc-qid')); });
-            if (scQCount) scQCount.textContent = '0';
-          });
+          const updateMatchedCount = () => {
+            const { bankMatched, selectedMatched } = getMatchedPools();
+            const bLen = bankMatched.length;
+            const sLen = selectedMatched.length;
+            if (scQCount) {
+              scQCount.textContent = `คลัง ${bLen} ข้อ • เลือกออกสอบ ${sLen} ข้อ`;
+              scQCount.className = sLen > 0
+                ? 'font-heading font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap'
+                : bLen > 0
+                  ? 'font-heading font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap'
+                  : 'font-heading font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap';
+            }
+            if (scDrawInp) {
+              scDrawInp.max = String(Math.max(1, sLen));
+              scDrawInp.value = String(sLen > 0 ? sLen : 0);
+              scDrawInp.disabled = sLen === 0;
+            }
+          };
+
+          updateMatchedCount();
+          scSubSel.addEventListener('change', updateMatchedCount);
+          scYrInp.addEventListener('input', updateMatchedCount);
+          scGrSel.addEventListener('change', updateMatchedCount);
 
           document.getElementById('confirm-add-sched').addEventListener('click', async () => {
             const title = document.getElementById('sc-title').value.trim() || 'สอบเก็บคะแนน';
-            const subject = document.getElementById('sc-subject').value.trim() || 'ชีววิทยา';
-            const academicYear = document.getElementById('sc-year').value.trim() || state.settings.academicYear || '2569';
-            const grade = document.getElementById('sc-grade').value;
+            const subject = (scSubSel.value || '').trim() || 'ชีววิทยา';
+            const academicYear = scYrInp.value.trim() || state.settings.academicYear || '2569';
+            const grade = scGrSel.value;
             const date = document.getElementById('sc-date').value || today;
             const time = document.getElementById('sc-time').value.trim() || '09:00 - 09:50';
             const durationMin = parseInt(document.getElementById('sc-dur').value, 10) || 50;
             const code = (document.getElementById('sc-code').value.trim() || defaultCode).toUpperCase();
-            const chosenIds = [...scQList.querySelectorAll('[data-sc-qid]:checked')].map(cb => cb.getAttribute('data-sc-qid'));
+            const { bankMatched, selectedMatched } = getMatchedPools();
+            const chosenIds = selectedMatched.map(q => q.id);
             if (chosenIds.length === 0) {
-              showToast('กรุณาติ๊กเลือกข้อสอบอย่างน้อย 1 ข้อสำหรับห้องสอบนี้', 'warning');
+              if (bankMatched.length > 0) {
+                showToast(`พบข้อสอบในคลัง ${bankMatched.length} ข้อ แต่ยังไม่ได้ติ๊ก "เลือกออกสอบ" ในหน้าสร้างชุดข้อสอบ`, 'warning');
+              } else {
+                showToast(`ไม่พบข้อสอบวิชา ${subject} ${grade} ปี ${academicYear} กรุณาเพิ่มข้อสอบในคลังก่อน`, 'warning');
+              }
               return;
             }
-            const sc = { id: 'ex' + Date.now(), title: `${title} ${subject} ${grade}`, subject, grade, academicYear, roomCode: code, date, time, durationMin, questionCount: chosenIds.length, questionIds: chosenIds, active: true, ownerId: state.currentTeacherId };
+            const rawDraw = parseInt(scDrawInp ? scDrawInp.value : '', 10);
+            const drawCount = (!isNaN(rawDraw) && rawDraw > 0) ? Math.min(rawDraw, chosenIds.length) : chosenIds.length;
+            const sc = { id: 'ex' + Date.now(), title: `${title} ${subject} ${grade}`, subject, grade, academicYear, roomCode: code, date, time, durationMin, questionCount: drawCount, questionIds: chosenIds, drawCount, active: true, ownerId: state.currentTeacherId };
             if (isTeacherAuth()) {
               const res = await sbInsertSchedule(sc);
               if (!res.ok) return;
               sc.id = res.data.id;
               sc.fromDb = true;
               state.schedules.unshift(sc);
-              showToast(`สร้างและเปิดห้องสอบ ${code} (${grade}) ลง Supabase แล้ว`, 'success');
+              showToast(`สร้างและเปิดห้องสอบ ${code} (${grade}) สุ่ม ${drawCount}/${chosenIds.length} ข้อ ลง Supabase แล้ว`, 'success');
             } else {
               state.schedules.unshift(sc);
-              showToast(`สร้างห้องสอบ ${code} (${grade}) เรียบร้อย`, 'success');
+              showToast(`สร้างห้องสอบ ${code} (${grade}) สุ่ม ${drawCount}/${chosenIds.length} ข้อ เรียบร้อย`, 'success');
             }
             closeModal();
             renderApp();
