@@ -59,11 +59,22 @@
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.5); border-radius: 9999px; }
     .dark ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.6); }
     @media print {
+      @page { size: A4 portrait; margin: 12mm; }
       .no-print { display: none !important; }
+      body.printing-score-report { background: #ffffff !important; color: #0f172a !important; }
+      body.printing-score-report > :not(#print-score-report) { display: none !important; }
+      body.printing-score-report #print-score-report { display: block !important; width: 100%; }
+      #print-score-report table { border-collapse: collapse; width: 100%; }
+      #print-score-report tr { page-break-inside: avoid; break-inside: avoid; }
+      #print-score-report thead { display: table-header-group; }
+      #print-score-report .sig-block { page-break-inside: avoid; break-inside: avoid; }
     }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-navy-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <!-- A4 Print-Only Score Report Container -->
+  <div id="print-score-report" class="hidden bg-white text-slate-900"></div>
+
   <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
@@ -5143,6 +5154,131 @@ create policy "proctor_logs_policy" on public.proctor_logs
     // =========================================================================
     // CSV EXPORT HELPER
     // =========================================================================
+    function buildPrintScoreReportHtml(roomFilter = 'ALL') {
+      const rf = String(roomFilter || 'ALL').trim().toUpperCase();
+      const list = getProctorReportRows(rf);
+      const sc = rf !== 'ALL'
+        ? (state.schedules || []).find(x => String(x.roomCode || '').trim().toUpperCase() === rf)
+        : null;
+      const teacher = getCurrentTeacher();
+      const statusText = (st) => {
+        if (st === 'submitted') return 'ส่งแล้ว';
+        if (st === 'taking') return 'กำลังสอบ';
+        if (st === 'warning') return 'เตือน';
+        if (st === 'suspended') return 'ถูกระงับ';
+        return 'ยังไม่เข้าสอบ';
+      };
+
+      const numericTotals = [];
+      let submittedCount = 0;
+      list.forEach(s => {
+        if (s.status === 'submitted') submittedCount += 1;
+        const autoS = (s.scoreAuto !== null && s.scoreAuto !== undefined) ? Number(s.scoreAuto) : null;
+        const essayS = (s.scoreEssay !== null && s.scoreEssay !== undefined) ? Number(s.scoreEssay) : null;
+        if (autoS !== null || essayS !== null) {
+          numericTotals.push((autoS || 0) + (essayS || 0));
+        }
+      });
+      const meanVal = numericTotals.length > 0
+        ? (numericTotals.reduce((a, b) => a + b, 0) / numericTotals.length).toFixed(2)
+        : '-';
+      const maxVal = numericTotals.length > 0 ? Math.max(...numericTotals).toFixed(1).replace(/\.0$/, '') : '-';
+      const minVal = numericTotals.length > 0 ? Math.min(...numericTotals).toFixed(1).replace(/\.0$/, '') : '-';
+      const printedAt = new Date().toLocaleString('th-TH');
+
+      const headerTitle = sc
+        ? `วิชา${escapeHtml(sc.subject || '-')} ระดับชั้น ${escapeHtml(sc.grade || '-')} • ${escapeHtml(sc.title || 'สอบออนไลน์')}`
+        : (rf === 'ALL' ? 'สรุปผลคะแนนทุกห้องสอบ' : `รหัสห้องสอบ ${escapeHtml(rf)}`);
+      const subMeta = `ภาคเรียนที่ ${escapeHtml(state.settings.semester || '1')}/${escapeHtml(state.settings.academicYear || '2569')}`
+        + (rf !== 'ALL' ? ` • รหัสห้องสอบ: ${escapeHtml(rf)}` : '')
+        + (sc && sc.date ? ` • วันที่สอบ: ${escapeHtml(sc.date)}` : '');
+
+      const rowsHtml = list.length === 0
+        ? `<tr><td colspan="9" style="border:1px solid #cbd5e1;padding:12px;text-align:center;color:#64748b;">ไม่พบข้อมูลนักเรียนในห้องสอบที่เลือก</td></tr>`
+        : list.map((s, idx) => {
+            const autoS = (s.scoreAuto !== null && s.scoreAuto !== undefined) ? Number(s.scoreAuto) : null;
+            const maxAuto = (s.autoMax !== null && s.autoMax !== undefined && Number(s.autoMax) > 0) ? Number(s.autoMax) : null;
+            const essayS = (s.scoreEssay !== null && s.scoreEssay !== undefined) ? Number(s.scoreEssay) : null;
+            const totalS = (autoS !== null || essayS !== null) ? ((autoS || 0) + (essayS || 0)) : null;
+            const autoTxt = autoS !== null ? (maxAuto !== null ? `${autoS}/${maxAuto}` : `${autoS}`) : '-';
+            return `
+              <tr style="background:${idx % 2 === 1 ? '#f8fafc' : '#ffffff'};">
+                <td style="border:1px solid #94a3b8;padding:5px 6px;text-align:center;">${escapeHtml(s.no ?? (idx + 1))}</td>
+                <td style="border:1px solid #94a3b8;padding:5px 6px;text-align:center;font-family:monospace;">${escapeHtml(s.code || '-')}</td>
+                <td style="border:1px solid #94a3b8;padding:5px 8px;">${escapeHtml(s.name || '-')}</td>
+                <td style="border:1px solid #94a3b8;padding:5px 6px;text-align:center;">${escapeHtml(s.room || '-')}</td>
+                <td style="border:1px solid #94a3b8;padding:5px 6px;text-align:center;">${statusText(s.status)}</td>
+                <td style="border:1px solid #94a3b8;padding:5px 6px;text-align:center;">${escapeHtml(s.exits ?? 0)}</td>
+                <td style="border:1px solid #94a3b8;padding:5px 6px;text-align:center;">${autoTxt}</td>
+                <td style="border:1px solid #94a3b8;padding:5px 6px;text-align:center;">${essayS !== null ? essayS : '-'}</td>
+                <td style="border:1px solid #94a3b8;padding:5px 6px;text-align:center;font-weight:700;">${totalS !== null ? totalS : '-'}</td>
+              </tr>
+            `;
+          }).join('');
+
+      return `
+        <div style="font-family:'Sarabun',sans-serif;color:#0f172a;font-size:12px;line-height:1.45;">
+          <div style="display:flex;align-items:center;gap:14px;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:12px;">
+            <img src="${SCHOOL_EMBLEM}" alt="ตราโรงเรียนบ้านห้วยลาด" style="width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid #d4a017;background:#fff;" />
+            <div style="flex:1;">
+              <div style="font-family:'Prompt',sans-serif;font-size:17px;font-weight:700;color:#0a192f;">รายงานผลคะแนนการสอบออนไลน์ โรงเรียนบ้านห้วยลาด</div>
+              <div style="font-family:'Prompt',sans-serif;font-size:13px;font-weight:600;color:#1e293b;margin-top:2px;">${headerTitle}</div>
+              <div style="font-size:11px;color:#475569;margin-top:2px;">${subMeta} • พิมพ์เมื่อ ${escapeHtml(printedAt)}</div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px;">
+            <div style="border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;text-align:center;background:#f8fafc;">
+              <div style="font-size:10px;color:#64748b;">นักเรียนทั้งหมด</div>
+              <div style="font-family:'Prompt',sans-serif;font-size:15px;font-weight:700;">${list.length} คน</div>
+            </div>
+            <div style="border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;text-align:center;background:#f8fafc;">
+              <div style="font-size:10px;color:#64748b;">ส่งข้อสอบแล้ว</div>
+              <div style="font-family:'Prompt',sans-serif;font-size:15px;font-weight:700;">${submittedCount} คน</div>
+            </div>
+            <div style="border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;text-align:center;background:#f8fafc;">
+              <div style="font-size:10px;color:#64748b;">คะแนนเฉลี่ย</div>
+              <div style="font-family:'Prompt',sans-serif;font-size:15px;font-weight:700;">${meanVal}</div>
+            </div>
+            <div style="border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;text-align:center;background:#f8fafc;">
+              <div style="font-size:10px;color:#64748b;">คะแนนสูงสุด</div>
+              <div style="font-family:'Prompt',sans-serif;font-size:15px;font-weight:700;">${maxVal}</div>
+            </div>
+            <div style="border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;text-align:center;background:#f8fafc;">
+              <div style="font-size:10px;color:#64748b;">คะแนนต่ำสุด</div>
+              <div style="font-family:'Prompt',sans-serif;font-size:15px;font-weight:700;">${minVal}</div>
+            </div>
+          </div>
+
+          <table style="font-size:11.5px;">
+            <thead>
+              <tr style="background:#0a192f;color:#ffffff;font-family:'Prompt',sans-serif;">
+                <th style="border:1px solid #0a192f;padding:6px 4px;width:42px;">เลขที่</th>
+                <th style="border:1px solid #0a192f;padding:6px 4px;width:62px;">รหัส</th>
+                <th style="border:1px solid #0a192f;padding:6px 8px;text-align:left;">ชื่อ–สกุล</th>
+                <th style="border:1px solid #0a192f;padding:6px 4px;width:54px;">ห้อง</th>
+                <th style="border:1px solid #0a192f;padding:6px 4px;width:72px;">สถานะ</th>
+                <th style="border:1px solid #0a192f;padding:6px 4px;width:58px;">ออกจอ</th>
+                <th style="border:1px solid #0a192f;padding:6px 4px;width:68px;">ปรนัย/เต็ม</th>
+                <th style="border:1px solid #0a192f;padding:6px 4px;width:54px;">อัตนัย</th>
+                <th style="border:1px solid #0a192f;padding:6px 4px;width:54px;">รวม</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+
+          <div class="sig-block" style="display:flex;justify-content:flex-end;margin-top:34px;padding-right:24px;">
+            <div style="text-align:center;min-width:220px;">
+              <div style="margin-bottom:24px;">ลงชื่อ .................................................... ครูผู้สอน</div>
+              <div style="font-weight:600;">(${escapeHtml(teacher.name || 'ครูยุรนันท์ พันธ์คำ')})</div>
+              <div style="font-size:11px;color:#475569;">${escapeHtml(teacher.dept || 'กลุ่มสาระฯ วิทยาศาสตร์และเทคโนโลยี')}</div>
+              <div style="font-size:11px;color:#475569;">โรงเรียนบ้านห้วยลาด</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function downloadCSV(filename, rows) {
       const bom = '\uFEFF';
       const csv = bom + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
@@ -5989,7 +6125,23 @@ create policy "proctor_logs_policy" on public.proctor_logs
       }
 
       const btnPrintPdf = document.getElementById('btn-print-pdf');
-      if (btnPrintPdf) btnPrintPdf.addEventListener('click', () => window.print());
+      if (btnPrintPdf) {
+        btnPrintPdf.addEventListener('click', () => {
+          const container = document.getElementById('print-score-report');
+          if (!container) { window.print(); return; }
+          container.innerHTML = buildPrintScoreReportHtml(state.reportsRoomFilter || 'ALL');
+          document.body.classList.add('printing-score-report');
+          const cleanup = () => {
+            document.body.classList.remove('printing-score-report');
+            window.removeEventListener('afterprint', cleanup);
+          };
+          window.addEventListener('afterprint', cleanup);
+          setTimeout(() => {
+            window.print();
+            setTimeout(cleanup, 1000);
+          }, 80);
+        });
+      }
 
       const btnSaveSettings = document.getElementById('btn-save-settings');
       if (btnSaveSettings) {
