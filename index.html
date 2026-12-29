@@ -132,15 +132,17 @@
       currentTeacherId: 't1',
       teacherMenu: 'proctor', // 'dashboard' | 'students' | 'bank' | 'builder' | 'schedule' | 'proctor' | 'grading' | 'analytics' | 'reports'
 
-      // Supabase & @ndlp.go.th Auth State
+      // Supabase & @ndlp.go.th Auth State (Pre-configured for Ban Huai Lat School)
       supabaseCfg: {
-        url: '',
-        anonKey: '',
+        url: 'https://ushlpwtqolgngrdrjuig.supabase.co',
+        anonKey: 'sb_publishable_TSYYcQsrTv3DeeZCl0i7EA_g6d9yg0M',
         connected: false,
+        dbSynced: false,
         authEmail: '',
         adminTeacherEmail: 'pormatrix@gmail.com',
         allowedDomain: 'ndlp.go.th',
-        lastSync: 'ยังไม่ได้เชื่อมต่อ'
+        lastSync: 'กำลังเชื่อมต่อ...',
+        syncNote: ''
       },
 
       // School Settings
@@ -162,19 +164,2203 @@
         }
       },
 
-      // Students List (35 students represented; 8 detailed + 27 aggregated for realistic 35 total)
+      // Real Students Roster — โรงเรียนบ้านห้วยลาด ม.1/1 ถึง ม.6/1 (137 คน)
       students: [
-        { id: 's1', no: 1, code: '67401', name: 'นายธนกฤต ศรีสุวรรณ (นักเรียน A)', room: 'ม.4/1', email: '67401@ndlp.go.th', answered: 25, total: 30, exits: 0, status: 'taking', extraMin: 0, scoreAuto: 21, scoreEssay: null, logs: ['09:00:12 เข้าห้องสอบด้วย Google โรงเรียน (Chromebook)'] },
-        { id: 's2', no: 2, code: '67402', name: 'นางสาวกานต์พิชชา วงศ์คำ (นักเรียน B)', room: 'ม.4/1', email: '67402@ndlp.go.th', answered: 30, total: 30, exits: 0, status: 'submitted', extraMin: 0, scoreAuto: 27, scoreEssay: 4, logs: ['09:00:05 เข้าห้องสอบ', '09:38:44 ส่งข้อสอบเรียบร้อย'] },
-        { id: 's3', no: 3, code: '67403', name: 'นายพีรพัฒน์ บุญมี (นักเรียน C)', room: 'ม.4/1', email: '67403@ndlp.go.th', answered: 15, total: 30, exits: 3, status: 'suspended', extraMin: 0, scoreAuto: 11, scoreEssay: null, logs: ['09:01:02 เข้าห้องสอบ', '09:12:15 สลับแท็บครั้งที่ 1 (แจ้งเตือน)', '09:18:40 สลับแท็บครั้งที่ 2 (แจ้งครู)', '09:24:09 ออกจากเต็มหน้าจอครั้งที่ 3 (ระบบระงับชั่วคราว)'] },
-        { id: 's4', no: 4, code: '67404', name: 'นางสาวณัฐริกา แสงทอง (นักเรียน D)', room: 'ม.4/1', email: '67404@ndlp.go.th', answered: 18, total: 30, exits: 1, status: 'warning', extraMin: 0, scoreAuto: 15, scoreEssay: null, logs: ['09:00:18 เข้าห้องสอบ', '09:15:33 สลับแท็บครั้งที่ 1 (แจ้งเตือน)'] },
-        { id: 's5', no: 5, code: '67405', name: 'นายชยพล อินทร์แก้ว', room: 'ม.4/1', email: '67405@ndlp.go.th', answered: 22, total: 30, exits: 0, status: 'taking', extraMin: 5, logs: ['09:00:41 เข้าห้องสอบ', '09:20:00 ครูเพิ่มเวลา +5 นาที'] },
-        { id: 's6', no: 6, code: '67406', name: 'นางสาวปภาวรินทร์ ดวงดี', room: 'ม.4/1', email: '67406@ndlp.go.th', answered: 30, total: 30, exits: 0, status: 'submitted', extraMin: 0, scoreAuto: 26, scoreEssay: 5, logs: ['09:00:10 เข้าห้องสอบ', '09:41:12 ส่งข้อสอบเรียบร้อย'] },
-        { id: 's7', no: 7, code: '67407', name: 'นายณภัทร มณีรัตน์', room: 'ม.4/1', email: '67407@ndlp.go.th', answered: 0, total: 30, exits: 0, status: 'not_started', extraMin: 0, scoreAuto: 0, scoreEssay: null, logs: [] },
-        { id: 's8', no: 8, code: '67408', name: 'นางสาวพิมพ์ชนก แก้วใส', room: 'ม.4/1', email: '67408@ndlp.go.th', answered: 0, total: 30, exits: 0, status: 'not_started', extraMin: 0, scoreAuto: 0, scoreEssay: null, logs: [] }
-      ],
-      // Additional cohort counts to reflect 35 total (28 taking, 4 submitted, 2 not_started, 1 suspended initially)
-      baseCohortExtra: { taking: 25, submitted: 2, not_started: 0, suspended: 0 },
+        {
+                "id": "s_1470",
+                "no": 1,
+                "code": "1470",
+                "name": "ด.ช.จิรายุทธ มาเขียว",
+                "room": "ม.1/1",
+                "email": "1470@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1472",
+                "no": 2,
+                "code": "1472",
+                "name": "ด.ช.ณัฐวัฒน์ คำลา",
+                "room": "ม.1/1",
+                "email": "1472@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1473",
+                "no": 3,
+                "code": "1473",
+                "name": "ด.ช.ทอตะวัน คำนึก",
+                "room": "ม.1/1",
+                "email": "1473@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1474",
+                "no": 4,
+                "code": "1474",
+                "name": "ด.ช.ธณาวุฒิ ขวัญตึก",
+                "room": "ม.1/1",
+                "email": "1474@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1475",
+                "no": 5,
+                "code": "1475",
+                "name": "ด.ช.น้ำชี พิลาบุตร",
+                "room": "ม.1/1",
+                "email": "1475@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1476",
+                "no": 6,
+                "code": "1476",
+                "name": "ด.ช.พิชาภพ ขวัญล้อม",
+                "room": "ม.1/1",
+                "email": "1476@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1479",
+                "no": 7,
+                "code": "1479",
+                "name": "ด.ช.เลิศประสิทธิ์ คำเจียก",
+                "room": "ม.1/1",
+                "email": "1479@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1480",
+                "no": 8,
+                "code": "1480",
+                "name": "ด.ช.วัชรุจณ์ ขวัญเดิน",
+                "room": "ม.1/1",
+                "email": "1480@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1753",
+                "no": 9,
+                "code": "1753",
+                "name": "ด.ช.ธนกฤต วงษ์ซื่อ",
+                "room": "ม.1/1",
+                "email": "1753@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1455",
+                "no": 10,
+                "code": "1455",
+                "name": "ด.ญ.สุภาพร ขวัญล้อม",
+                "room": "ม.1/1",
+                "email": "1455@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1484",
+                "no": 11,
+                "code": "1484",
+                "name": "ด.ญ.จีรญาภา คำหุม",
+                "room": "ม.1/1",
+                "email": "1484@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1485",
+                "no": 12,
+                "code": "1485",
+                "name": "ด.ญ.ชยานันท์ รินเสนา",
+                "room": "ม.1/1",
+                "email": "1485@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1486",
+                "no": 13,
+                "code": "1486",
+                "name": "ด.ญ.สุวิชาดา ขวัญเดิน",
+                "room": "ม.1/1",
+                "email": "1486@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1703",
+                "no": 14,
+                "code": "1703",
+                "name": "ด.ญ.ณิชมน ติงหงะ",
+                "room": "ม.1/1",
+                "email": "1703@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1849",
+                "no": 15,
+                "code": "1849",
+                "name": "ด.ญ.ศิรประภา สงอักษร",
+                "room": "ม.1/1",
+                "email": "1849@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1437",
+                "no": 1,
+                "code": "1437",
+                "name": "ด.ช.นพัสกรณ์ พลท้าว",
+                "room": "ม.2/1",
+                "email": "1437@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1438",
+                "no": 2,
+                "code": "1438",
+                "name": "ด.ช.ปัญญาพล คำภู",
+                "room": "ม.2/1",
+                "email": "1438@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1439",
+                "no": 3,
+                "code": "1439",
+                "name": "ด.ช.พัสกร วงศ์เวช",
+                "room": "ม.2/1",
+                "email": "1439@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1440",
+                "no": 4,
+                "code": "1440",
+                "name": "ด.ช.พีรากร ขวัญพรม",
+                "room": "ม.2/1",
+                "email": "1440@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1442",
+                "no": 5,
+                "code": "1442",
+                "name": "ด.ช.วงศกร ชีวะวิทยานนท์",
+                "room": "ม.2/1",
+                "email": "1442@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1443",
+                "no": 6,
+                "code": "1443",
+                "name": "ด.ช.วัชระวลี ฉิมพาลี",
+                "room": "ม.2/1",
+                "email": "1443@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1444",
+                "no": 7,
+                "code": "1444",
+                "name": "ด.ช.วีรภัทร คำนา",
+                "room": "ม.2/1",
+                "email": "1444@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1445",
+                "no": 8,
+                "code": "1445",
+                "name": "ด.ช.อนุชิต สายคำดี",
+                "room": "ม.2/1",
+                "email": "1445@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1446",
+                "no": 9,
+                "code": "1446",
+                "name": "ด.ช.อภิชาติ ไกรพล",
+                "room": "ม.2/1",
+                "email": "1446@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1465",
+                "no": 10,
+                "code": "1465",
+                "name": "ด.ช.คุณากร โสตสีการี",
+                "room": "ม.2/1",
+                "email": "1465@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1631",
+                "no": 11,
+                "code": "1631",
+                "name": "ด.ช.ตฤณ เกิดทวี",
+                "room": "ม.2/1",
+                "email": "1631@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1836",
+                "no": 12,
+                "code": "1836",
+                "name": "ด.ช.ปีมังกร สุวรรณะ",
+                "room": "ม.2/1",
+                "email": "1836@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1868",
+                "no": 13,
+                "code": "1868",
+                "name": "ด.ช.วีรชัย ทรงหอม",
+                "room": "ม.2/1",
+                "email": "1868@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1447",
+                "no": 14,
+                "code": "1447",
+                "name": "ด.ญ.กัญญาภัค สนธิ",
+                "room": "ม.2/1",
+                "email": "1447@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1449",
+                "no": 15,
+                "code": "1449",
+                "name": "ด.ญ.ชฎารัตน์ จันกวด",
+                "room": "ม.2/1",
+                "email": "1449@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1451",
+                "no": 16,
+                "code": "1451",
+                "name": "ด.ญ.นันทนา ชินสีหา",
+                "room": "ม.2/1",
+                "email": "1451@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1452",
+                "no": 17,
+                "code": "1452",
+                "name": "ด.ญ.พรรณพัชร ชูหา",
+                "room": "ม.2/1",
+                "email": "1452@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1453",
+                "no": 18,
+                "code": "1453",
+                "name": "ด.ญ.ลัดดาวรรณ ศรีวรรณแก้ว",
+                "room": "ม.2/1",
+                "email": "1453@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1454",
+                "no": 19,
+                "code": "1454",
+                "name": "ด.ญ.สุธินันท์ ขวัญเดิน",
+                "room": "ม.2/1",
+                "email": "1454@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1770",
+                "no": 20,
+                "code": "1770",
+                "name": "ด.ญ.จิรัชยา สุภาพ",
+                "room": "ม.2/1",
+                "email": "1770@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1814",
+                "no": 21,
+                "code": "1814",
+                "name": "ด.ญ.บุญยาพร สงอักษร",
+                "room": "ม.2/1",
+                "email": "1814@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1872",
+                "no": 22,
+                "code": "1872",
+                "name": "ด.ญ.ปภาดา คำสมจิตร",
+                "room": "ม.2/1",
+                "email": "1872@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1400",
+                "no": 1,
+                "code": "1400",
+                "name": "ด.ช.กฤษณโชค พรมคำ",
+                "room": "ม.3/1",
+                "email": "1400@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1401",
+                "no": 2,
+                "code": "1401",
+                "name": "ด.ช.ขวัญเมือง ขวัญเดิน",
+                "room": "ม.3/1",
+                "email": "1401@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1402",
+                "no": 3,
+                "code": "1402",
+                "name": "ด.ช.จิรโรจน์ ขวัญพรม",
+                "room": "ม.3/1",
+                "email": "1402@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1403",
+                "no": 4,
+                "code": "1403",
+                "name": "ด.ช.ชัยกร ขวัญเดิน",
+                "room": "ม.3/1",
+                "email": "1403@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1405",
+                "no": 5,
+                "code": "1405",
+                "name": "ด.ช.ธนากร อินสงข์",
+                "room": "ม.3/1",
+                "email": "1405@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1406",
+                "no": 6,
+                "code": "1406",
+                "name": "ด.ช.นราวิชญ์ ขวัญพรม",
+                "room": "ม.3/1",
+                "email": "1406@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1408",
+                "no": 7,
+                "code": "1408",
+                "name": "ด.ช.อมรพงศ์ อินทรสุรันต์",
+                "room": "ม.3/1",
+                "email": "1408@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1409",
+                "no": 8,
+                "code": "1409",
+                "name": "ด.ช.อมรวิชช์ อินทรสุรันต์",
+                "room": "ม.3/1",
+                "email": "1409@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1644",
+                "no": 9,
+                "code": "1644",
+                "name": "ด.ช.ธีรตนย์ พลายแก้ว",
+                "room": "ม.3/1",
+                "email": "1644@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1768",
+                "no": 10,
+                "code": "1768",
+                "name": "ด.ช.ชิษณุพงศ์ พิกุลหอม",
+                "room": "ม.3/1",
+                "email": "1768@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1410",
+                "no": 11,
+                "code": "1410",
+                "name": "ด.ญ.กมลชนก พิลาบุตร",
+                "room": "ม.3/1",
+                "email": "1410@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1411",
+                "no": 12,
+                "code": "1411",
+                "name": "ด.ญ.กมลพร สีชมภู",
+                "room": "ม.3/1",
+                "email": "1411@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1412",
+                "no": 13,
+                "code": "1412",
+                "name": "ด.ญ.ฉันทิกา ขวัญเดิน",
+                "room": "ม.3/1",
+                "email": "1412@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1413",
+                "no": 14,
+                "code": "1413",
+                "name": "ด.ญ.ชลธิชา ขวัญล้อม",
+                "room": "ม.3/1",
+                "email": "1413@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1416",
+                "no": 15,
+                "code": "1416",
+                "name": "ด.ญ.มาลิณี วังคีรี",
+                "room": "ม.3/1",
+                "email": "1416@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1417",
+                "no": 16,
+                "code": "1417",
+                "name": "ด.ญ.ไมตรี ขวัญเดิน",
+                "room": "ม.3/1",
+                "email": "1417@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1418",
+                "no": 17,
+                "code": "1418",
+                "name": "ด.ญ.รวิรินท์นิภา ขวัญสอน",
+                "room": "ม.3/1",
+                "email": "1418@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1419",
+                "no": 18,
+                "code": "1419",
+                "name": "ด.ญ.ลภัสรดา พิลาบุตร",
+                "room": "ม.3/1",
+                "email": "1419@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1421",
+                "no": 19,
+                "code": "1421",
+                "name": "ด.ญ.วรกานต์ หิรัญอร",
+                "room": "ม.3/1",
+                "email": "1421@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1422",
+                "no": 20,
+                "code": "1422",
+                "name": "ด.ญ.วาทินี ขวัญเดิน",
+                "room": "ม.3/1",
+                "email": "1422@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1423",
+                "no": 21,
+                "code": "1423",
+                "name": "ด.ญ.สุมินตา มะแสน",
+                "room": "ม.3/1",
+                "email": "1423@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1578",
+                "no": 22,
+                "code": "1578",
+                "name": "ด.ญ.พรศิริ ขวัญเดิน",
+                "room": "ม.3/1",
+                "email": "1578@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1633",
+                "no": 23,
+                "code": "1633",
+                "name": "ด.ญ.กวิสรา วังคีรี",
+                "room": "ม.3/1",
+                "email": "1633@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1788",
+                "no": 24,
+                "code": "1788",
+                "name": "ด.ญ.สุขานันท์ เกตุทองมา",
+                "room": "ม.3/1",
+                "email": "1788@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1799",
+                "no": 25,
+                "code": "1799",
+                "name": "ด.ญ.ธันยพร พงศนาถ",
+                "room": "ม.3/1",
+                "email": "1799@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1831",
+                "no": 26,
+                "code": "1831",
+                "name": "ด.ญ.ชลิตา ศรีบุรินทร์",
+                "room": "ม.3/1",
+                "email": "1831@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1835",
+                "no": 27,
+                "code": "1835",
+                "name": "ด.ญ.เปมิกา วังคีรี",
+                "room": "ม.3/1",
+                "email": "1835@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1378",
+                "no": 1,
+                "code": "1378",
+                "name": "นายแก้วพรชัย แสวงนาม",
+                "room": "ม.4/1",
+                "email": "1378@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1379",
+                "no": 2,
+                "code": "1379",
+                "name": "นายชวัลวิทย์ พิลาบุตร",
+                "room": "ม.4/1",
+                "email": "1379@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1382",
+                "no": 3,
+                "code": "1382",
+                "name": "นายเมธาวิน ปัตทุม",
+                "room": "ม.4/1",
+                "email": "1382@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1383",
+                "no": 4,
+                "code": "1383",
+                "name": "นายวงศธร ขวัญล้อม",
+                "room": "ม.4/1",
+                "email": "1383@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1386",
+                "no": 5,
+                "code": "1386",
+                "name": "นายอเนกศักดิ์ แก้วรัตน์",
+                "room": "ม.4/1",
+                "email": "1386@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1466",
+                "no": 6,
+                "code": "1466",
+                "name": "นายฐปณวัฒน์ ขวัญเดิน",
+                "room": "ม.4/1",
+                "email": "1466@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1850",
+                "no": 7,
+                "code": "1850",
+                "name": "นายชญานนท์ ขวัญเดิน",
+                "room": "ม.4/1",
+                "email": "1850@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1851",
+                "no": 8,
+                "code": "1851",
+                "name": "นายณัฏฐธวัชชัย ไกลพล",
+                "room": "ม.4/1",
+                "email": "1851@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1852",
+                "no": 9,
+                "code": "1852",
+                "name": "นายนนท์ธวัชชัย ไกลพล",
+                "room": "ม.4/1",
+                "email": "1852@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1853",
+                "no": 10,
+                "code": "1853",
+                "name": "นายนนทภัสร์ ขวัญเขียน",
+                "room": "ม.4/1",
+                "email": "1853@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1854",
+                "no": 11,
+                "code": "1854",
+                "name": "นายปริญญา น้อยนิยม",
+                "room": "ม.4/1",
+                "email": "1854@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1855",
+                "no": 12,
+                "code": "1855",
+                "name": "นายรัชต์ธร ทองวัน",
+                "room": "ม.4/1",
+                "email": "1855@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1856",
+                "no": 13,
+                "code": "1856",
+                "name": "นายวรวุฒิ อินทร์ตา",
+                "room": "ม.4/1",
+                "email": "1856@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1857",
+                "no": 14,
+                "code": "1857",
+                "name": "นายสุรเดช อินทร์สุรัญ",
+                "room": "ม.4/1",
+                "email": "1857@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1858",
+                "no": 15,
+                "code": "1858",
+                "name": "นายอนุวัศ ขวัญพรม",
+                "room": "ม.4/1",
+                "email": "1858@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1387",
+                "no": 16,
+                "code": "1387",
+                "name": "นางสาวกวินธิดา คำมึง",
+                "room": "ม.4/1",
+                "email": "1387@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1388",
+                "no": 17,
+                "code": "1388",
+                "name": "นางสาวจันทัปปภา ขวัญเดิน",
+                "room": "ม.4/1",
+                "email": "1388@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1432",
+                "no": 18,
+                "code": "1432",
+                "name": "นางสาวนัทธมน ไหมเง่า",
+                "room": "ม.4/1",
+                "email": "1432@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1635",
+                "no": 19,
+                "code": "1635",
+                "name": "นางสาวพิชญาภา พิลาบุตร",
+                "room": "ม.4/1",
+                "email": "1635@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1732",
+                "no": 20,
+                "code": "1732",
+                "name": "ด.ญ.แพรวพัชริชา แก้วกองแสง",
+                "room": "ม.4/1",
+                "email": "1732@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1733",
+                "no": 21,
+                "code": "1733",
+                "name": "นางสาววรกานต์ เอ้ไธสง",
+                "room": "ม.4/1",
+                "email": "1733@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1859",
+                "no": 22,
+                "code": "1859",
+                "name": "นางสาวเกิดศิริ ขวัญเขียน",
+                "room": "ม.4/1",
+                "email": "1859@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1860",
+                "no": 23,
+                "code": "1860",
+                "name": "นางสาวขวัญกมล รีบชนะ",
+                "room": "ม.4/1",
+                "email": "1860@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1862",
+                "no": 24,
+                "code": "1862",
+                "name": "นางสาวณัฐณิชา พิมเสนา",
+                "room": "ม.4/1",
+                "email": "1862@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1864",
+                "no": 25,
+                "code": "1864",
+                "name": "นางสาวภัทราภรณ์ ศรีบัวรินทร์",
+                "room": "ม.4/1",
+                "email": "1864@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1354",
+                "no": 1,
+                "code": "1354",
+                "name": "นายธนพล ขวัญพรม",
+                "room": "ม.5/1",
+                "email": "1354@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1361",
+                "no": 2,
+                "code": "1361",
+                "name": "นายวีรพงษ์ ขวัญตึก",
+                "room": "ม.5/1",
+                "email": "1361@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1671",
+                "no": 3,
+                "code": "1671",
+                "name": "นายชิษณุพงศ์ ขวัญหอม",
+                "room": "ม.5/1",
+                "email": "1671@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1672",
+                "no": 4,
+                "code": "1672",
+                "name": "นายพีรพัฒน์ ขวัญสิทธิ์",
+                "room": "ม.5/1",
+                "email": "1672@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1673",
+                "no": 5,
+                "code": "1673",
+                "name": "นายอมรเทพ สีชมภู",
+                "room": "ม.5/1",
+                "email": "1673@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1764",
+                "no": 6,
+                "code": "1764",
+                "name": "นายอภินันท์ แก้วอุดม",
+                "room": "ม.5/1",
+                "email": "1764@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1815",
+                "no": 7,
+                "code": "1815",
+                "name": "นายตนุวัศ ขวัญพรม",
+                "room": "ม.5/1",
+                "email": "1815@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1816",
+                "no": 8,
+                "code": "1816",
+                "name": "นายนฤภัทร อินทร์สุรัญ",
+                "room": "ม.5/1",
+                "email": "1816@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1818",
+                "no": 9,
+                "code": "1818",
+                "name": "นายวิชยะ คำภีร์",
+                "room": "ม.5/1",
+                "email": "1818@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1819",
+                "no": 10,
+                "code": "1819",
+                "name": "นายศุภณรวัฒ บุญทะจันทร์",
+                "room": "ม.5/1",
+                "email": "1819@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1820",
+                "no": 11,
+                "code": "1820",
+                "name": "นายสุทธิ ขวัญพรม",
+                "room": "ม.5/1",
+                "email": "1820@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1821",
+                "no": 12,
+                "code": "1821",
+                "name": "นายสุเมธ ขวัญเขียน",
+                "room": "ม.5/1",
+                "email": "1821@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1362",
+                "no": 14,
+                "code": "1362",
+                "name": "นางสาวกนกพร รอดทับทิม",
+                "room": "ม.5/1",
+                "email": "1362@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1365",
+                "no": 15,
+                "code": "1365",
+                "name": "นางสาวชนาภา สง่าศรี",
+                "room": "ม.5/1",
+                "email": "1365@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1366",
+                "no": 16,
+                "code": "1366",
+                "name": "นางสาวทิฆัมพร บุญเจียง",
+                "room": "ม.5/1",
+                "email": "1366@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1371",
+                "no": 17,
+                "code": "1371",
+                "name": "นางสาวสุขานาถ พิลาบุตร",
+                "room": "ม.5/1",
+                "email": "1371@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1372",
+                "no": 18,
+                "code": "1372",
+                "name": "นางสาวสุทธิดา พิลาบุตร",
+                "room": "ม.5/1",
+                "email": "1372@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1674",
+                "no": 19,
+                "code": "1674",
+                "name": "นางสาวนภัสสร ขาอุ่น",
+                "room": "ม.5/1",
+                "email": "1674@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1699",
+                "no": 20,
+                "code": "1699",
+                "name": "นางสาวหทัยรัตน์ ติงหงะ",
+                "room": "ม.5/1",
+                "email": "1699@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1822",
+                "no": 21,
+                "code": "1822",
+                "name": "นางสาวกนกกร พระเกตุ",
+                "room": "ม.5/1",
+                "email": "1822@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1823",
+                "no": 22,
+                "code": "1823",
+                "name": "นางสาวนิชา ขวัญเดิน",
+                "room": "ม.5/1",
+                "email": "1823@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1824",
+                "no": 23,
+                "code": "1824",
+                "name": "นางสาวพิชญะพรรณ ขวัญเขียน",
+                "room": "ม.5/1",
+                "email": "1824@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1825",
+                "no": 24,
+                "code": "1825",
+                "name": "นางสาววรินทร์รดา สีชมภู",
+                "room": "ม.5/1",
+                "email": "1825@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1605",
+                "no": 1,
+                "code": "1605",
+                "name": "นายฉัตรมงคล ขวัญพุก",
+                "room": "ม.6/1",
+                "email": "1605@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1646",
+                "no": 2,
+                "code": "1646",
+                "name": "นายภานุพงษ์ สังข์สุวรรณ",
+                "room": "ม.6/1",
+                "email": "1646@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1789",
+                "no": 3,
+                "code": "1789",
+                "name": "นายทวีศักดิ์ ภักดีสอน",
+                "room": "ม.6/1",
+                "email": "1789@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1339",
+                "no": 4,
+                "code": "1339",
+                "name": "นางสาวกุลนันท์ คำตื้อ",
+                "room": "ม.6/1",
+                "email": "1339@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1340",
+                "no": 5,
+                "code": "1340",
+                "name": "นางสาวจีรนันท์ หอยสังข์",
+                "room": "ม.6/1",
+                "email": "1340@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1343",
+                "no": 6,
+                "code": "1343",
+                "name": "นางสาวทิพยาภรณ์ ตรีแจ่ม",
+                "room": "ม.6/1",
+                "email": "1343@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1344",
+                "no": 7,
+                "code": "1344",
+                "name": "นางสาวนงลักษณ์ คำยา",
+                "room": "ม.6/1",
+                "email": "1344@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1345",
+                "no": 8,
+                "code": "1345",
+                "name": "นางสาวนพัชรอร ชูหา",
+                "room": "ม.6/1",
+                "email": "1345@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1346",
+                "no": 9,
+                "code": "1346",
+                "name": "นางสาวปาริชาต ความเพียร",
+                "room": "ม.6/1",
+                "email": "1346@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1347",
+                "no": 10,
+                "code": "1347",
+                "name": "นางสาวพัชรินทร์ ขวัญเดิน",
+                "room": "ม.6/1",
+                "email": "1347@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1348",
+                "no": 11,
+                "code": "1348",
+                "name": "นางสาววนัชพร คำนา",
+                "room": "ม.6/1",
+                "email": "1348@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1349",
+                "no": 12,
+                "code": "1349",
+                "name": "นางสาวสรัญญา วังหิน",
+                "room": "ม.6/1",
+                "email": "1349@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1607",
+                "no": 13,
+                "code": "1607",
+                "name": "นางสาววิชญาตา คำภีร์",
+                "room": "ม.6/1",
+                "email": "1607@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1608",
+                "no": 14,
+                "code": "1608",
+                "name": "นางสาวอรจิรา ขาอุ่น",
+                "room": "ม.6/1",
+                "email": "1608@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1691",
+                "no": 15,
+                "code": "1691",
+                "name": "นางสาวนันท์นภัส อายุเจริญ",
+                "room": "ม.6/1",
+                "email": "1691@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1758",
+                "no": 16,
+                "code": "1758",
+                "name": "นางสาวอัญธิกา หาริคำ",
+                "room": "ม.6/1",
+                "email": "1758@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1765",
+                "no": 17,
+                "code": "1765",
+                "name": "นางสาวฐิติกานต์ บัวภา",
+                "room": "ม.6/1",
+                "email": "1765@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1766",
+                "no": 18,
+                "code": "1766",
+                "name": "นางสาวชลิตา อุตรินทร์",
+                "room": "ม.6/1",
+                "email": "1766@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1767",
+                "no": 19,
+                "code": "1767",
+                "name": "นางสาวรินรดา รักสนุก",
+                "room": "ม.6/1",
+                "email": "1767@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1792",
+                "no": 20,
+                "code": "1792",
+                "name": "นางสาวธัญญารัตน์ คำลิ้ว",
+                "room": "ม.6/1",
+                "email": "1792@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1793",
+                "no": 21,
+                "code": "1793",
+                "name": "นางสาวปาริณีย์ นำหน้า",
+                "room": "ม.6/1",
+                "email": "1793@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1794",
+                "no": 22,
+                "code": "1794",
+                "name": "นางสาววราภรณ์ ชาติเสนา",
+                "room": "ม.6/1",
+                "email": "1794@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1795",
+                "no": 23,
+                "code": "1795",
+                "name": "นางสาวสาวิกา ปาละศรี",
+                "room": "ม.6/1",
+                "email": "1795@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1796",
+                "no": 24,
+                "code": "1796",
+                "name": "นางสาวอริพินท์ ขวัญนาง",
+                "room": "ม.6/1",
+                "email": "1796@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        },
+        {
+                "id": "s_1839",
+                "no": 25,
+                "code": "1839",
+                "name": "นางสาวสุนันทา ศรีบัวรินทร์",
+                "room": "ม.6/1",
+                "email": "1839@ndlp.go.th",
+                "answered": 0,
+                "total": 30,
+                "exits": 0,
+                "status": "not_started",
+                "extraMin": 0,
+                "scoreAuto": 0,
+                "scoreEssay": null,
+                "logs": []
+        }
+],
+      studentRoomFilter: 'ทั้งหมด',
+      baseCohortExtra: { taking: 0, submitted: 0, not_started: 0, suspended: 0 },
       broadcastMessages: [
         { time: '09:05', text: 'เหลือเวลาอีก 45 นาที หากภาพข้อ 1 ไม่ขึ้นให้กดรีเฟรชเบาๆ 1 ครั้ง คำตอบไม่หายครับ' }
       ],
@@ -287,9 +2473,9 @@
       studentFlow: {
         step: 'login', // 'login' | 'verify' | 'instructions' | 'exam' | 'review' | 'receipt'
         loginTab: 'google', // 'google' | 'code'
-        studentName: 'นายธนกฤต ศรีสุวรรณ',
-        studentCode: '67401',
-        studentEmail: '67401@ndlp.go.th',
+        studentName: 'นายแก้วพรชัย แสวงนาม',
+        studentCode: '1378',
+        studentEmail: '1378@ndlp.go.th',
         roomCode: 'BIO401',
         selectedExamId: 'ex1',
         currentIdx: 0,
@@ -321,100 +2507,147 @@
 
     let supabaseClient = null;
 
-    const SUPABASE_SQL_SCHEMA = `-- 1. ตารางโปรไฟล์ผู้ใช้ (ครู: pormatrix@gmail.com | นักเรียน: @ndlp.go.th)
-create table if not exists public.profiles (
-  id uuid primary key references auth.users(id) on delete cascade,
-  email text unique not null check (email = 'pormatrix@gmail.com' or email like '%@ndlp.go.th'),
-  full_name text not null,
-  role text not null check (role in ('admin', 'teacher', 'student')),
-  student_code text,
-  room text,
-  created_at timestamptz default now()
-);
+    const SUPABASE_SQL_SCHEMA = `-- ============================================================
+-- ระบบสอบออนไลน์โรงเรียนบ้านห้วยลาด (V2.0 Production Schema)
+-- ครูผู้ดูแลระบบ: pormatrix@gmail.com | นักเรียน: @ndlp.go.th
+-- รันซ้ำได้ปลอดภัย (Idempotent SQL)
+-- ============================================================
 
--- 2. คลังข้อสอบส่วนตัวของครูแต่ละคน
+-- 1. ตารางคลังข้อสอบ (Questions)
 create table if not exists public.questions (
   id uuid primary key default gen_random_uuid(),
-  owner_id uuid not null references public.profiles(id) on delete cascade,
-  subject text not null,
-  grade text not null,
-  unit text,
-  q_type text not null,
-  bloom_level text,
-  indicator text,
+  owner_email text not null default 'pormatrix@gmail.com',
+  subject text not null default 'ชีววิทยา',
+  grade text not null default 'ม.4',
+  unit text default '',
+  q_type text not null default 'mcq',
+  bloom_level text default 'เข้าใจ (Understand)',
+  indicator text default '',
   stem text not null,
   passage text,
   image_url text,
   choices jsonb,
-  answer_key jsonb not null, -- เก็บเฉลยฝั่งเซิร์ฟเวอร์ (ไม่ส่งให้ฝั่งนักเรียน)
+  answer_key jsonb not null default '{}'::jsonb,
+  selected_in_exam boolean not null default true,
   created_at timestamptz default now()
 );
+alter table public.questions add column if not exists owner_email text not null default 'pormatrix@gmail.com';
+alter table public.questions add column if not exists selected_in_exam boolean not null default true;
+alter table public.questions alter column owner_email set default 'pormatrix@gmail.com';
 
--- 3. ตารางสอบและห้องสอบ
+-- 2. ตารางห้องสอบ/ตารางสอบ (Exams)
 create table if not exists public.exams (
   id uuid primary key default gen_random_uuid(),
-  owner_id uuid not null references public.profiles(id) on delete cascade,
+  owner_email text not null default 'pormatrix@gmail.com',
   title text not null,
+  subject text not null default 'ชีววิทยา',
+  grade text not null default 'ม.4/1',
   room_code text unique not null,
+  exam_date text default '',
+  exam_time text default '',
   duration_min int not null default 50,
+  question_count int not null default 0,
   anti_cheat_rules jsonb not null default '{}'::jsonb,
   is_active boolean not null default false,
   created_at timestamptz default now()
 );
+alter table public.exams add column if not exists owner_email text not null default 'pormatrix@gmail.com';
+alter table public.exams add column if not exists subject text not null default 'ชีววิทยา';
+alter table public.exams add column if not exists grade text not null default 'ม.4/1';
+alter table public.exams add column if not exists exam_date text default '';
+alter table public.exams add column if not exists exam_time text default '';
+alter table public.exams add column if not exists question_count int not null default 0;
 
--- 4. การเข้าสอบและคำตอบนักเรียน
+-- 3. ตารางการเข้าสอบและคำตอบนักเรียน (Exam Attempts)
 create table if not exists public.exam_attempts (
   id uuid primary key default gen_random_uuid(),
-  exam_id uuid references public.exams(id) on delete cascade,
+  exam_id uuid references public.exams(id) on delete set null,
+  room_code text,
   student_email text not null,
   student_code text,
+  student_name text,
   answers jsonb not null default '{}'::jsonb,
   violations int not null default 0,
   status text not null default 'taking',
-  auto_score numeric,
+  auto_score numeric default 0,
+  auto_max numeric default 0,
   essay_score numeric,
   submitted_at timestamptz,
   updated_at timestamptz default now()
 );
+alter table public.exam_attempts add column if not exists room_code text;
+alter table public.exam_attempts add column if not exists student_name text;
+alter table public.exam_attempts add column if not exists auto_max numeric default 0;
 
--- 5. บันทึกเหตุการณ์ป้องกันการทุจริต (Realtime)
+-- 4. บันทึกเหตุการณ์ป้องกันการทุจริต (Proctor Logs)
 create table if not exists public.proctor_logs (
   id bigint generated always as identity primary key,
   attempt_id uuid references public.exam_attempts(id) on delete cascade,
   student_code text,
+  student_email text,
   event_type text not null,
   detail text,
   created_at timestamptz default now()
 );
+alter table public.proctor_logs add column if not exists student_email text;
 
 -- เปิด Row Level Security (RLS)
-alter table public.profiles enable row level security;
 alter table public.questions enable row level security;
 alter table public.exams enable row level security;
 alter table public.exam_attempts enable row level security;
 alter table public.proctor_logs enable row level security;
 
--- นโยบาย: ครูผู้ดูแลระบบ (pormatrix@gmail.com) จัดการคลังข้อสอบและห้องสอบทั้งหมดได้
+-- ล้าง Policy เก่าก่อนสร้างใหม่ (กัน Error ซ้ำ)
+drop policy if exists "teacher_own_questions" on public.questions;
+drop policy if exists "admin_teacher_questions" on public.questions;
+drop policy if exists "students_read_exam_questions" on public.questions;
+drop policy if exists "admin_teacher_exams" on public.exams;
+drop policy if exists "students_read_active_exams" on public.exams;
+drop policy if exists "students_own_attempts" on public.exam_attempts;
+drop policy if exists "proctor_logs_policy" on public.proctor_logs;
+
+-- นโยบายตาราง questions
 create policy "admin_teacher_questions" on public.questions
-  for all using (lower(auth.jwt() ->> 'email') = 'pormatrix@gmail.com');
+  for all using (lower(auth.jwt() ->> 'email') = 'pormatrix@gmail.com')
+  with check (lower(auth.jwt() ->> 'email') = 'pormatrix@gmail.com');
 
+create policy "students_read_exam_questions" on public.questions
+  for select using (
+    selected_in_exam = true
+    and lower(auth.jwt() ->> 'email') like '%@ndlp.go.th'
+  );
+
+-- นโยบายตาราง exams
 create policy "admin_teacher_exams" on public.exams
-  for all using (lower(auth.jwt() ->> 'email') = 'pormatrix@gmail.com');
+  for all using (lower(auth.jwt() ->> 'email') = 'pormatrix@gmail.com')
+  with check (lower(auth.jwt() ->> 'email') = 'pormatrix@gmail.com');
 
--- นโยบาย: นักเรียน (@ndlp.go.th) ดูห้องสอบที่เปิดอยู่ และส่งคำตอบของตนเองได้
 create policy "students_read_active_exams" on public.exams
-  for select using (is_active = true and lower(auth.jwt() ->> 'email') like '%@ndlp.go.th');
+  for select using (
+    is_active = true
+    and lower(auth.jwt() ->> 'email') like '%@ndlp.go.th'
+  );
 
+-- นโยบายตาราง exam_attempts
 create policy "students_own_attempts" on public.exam_attempts
   for all using (
     lower(auth.jwt() ->> 'email') = 'pormatrix@gmail.com'
     or lower(auth.jwt() ->> 'email') = lower(student_email)
+  )
+  with check (
+    lower(auth.jwt() ->> 'email') = 'pormatrix@gmail.com'
+    or lower(auth.jwt() ->> 'email') = lower(student_email)
   );
 
-create policy "profiles_allowed_users" on public.profiles
-  for select using (
+-- นโยบายตาราง proctor_logs
+create policy "proctor_logs_policy" on public.proctor_logs
+  for all using (
     lower(auth.jwt() ->> 'email') = 'pormatrix@gmail.com'
-    or lower(auth.jwt() ->> 'email') like '%@ndlp.go.th'
+    or lower(auth.jwt() ->> 'email') = lower(student_email)
+  )
+  with check (
+    lower(auth.jwt() ->> 'email') = 'pormatrix@gmail.com'
+    or lower(auth.jwt() ->> 'email') = lower(student_email)
   );`;
 
     try {
@@ -426,8 +2659,248 @@ create policy "profiles_allowed_users" on public.profiles
       }
     } catch (e) {}
 
+    function isTeacherAuth() {
+      return state.supabaseCfg.connected &&
+        state.supabaseCfg.authEmail.toLowerCase() === state.supabaseCfg.adminTeacherEmail.toLowerCase();
+    }
+
+    function isStudentAuth() {
+      const e = state.supabaseCfg.authEmail.toLowerCase();
+      return state.supabaseCfg.connected && e.endsWith('@' + state.supabaseCfg.allowedDomain);
+    }
+
+    function mapDbRowToQuestion(row) {
+      const ak = row.answer_key || {};
+      return {
+        id: row.id,
+        fromDb: true,
+        ownerId: 't1',
+        subject: row.subject || 'ชีววิทยา',
+        grade: row.grade || 'ม.4',
+        unit: row.unit || '',
+        type: row.q_type || 'mcq',
+        bloom: row.bloom_level || 'เข้าใจ (Understand)',
+        indicator: row.indicator || '',
+        stem: row.stem || '',
+        passage: row.passage || '',
+        image: row.image_url || '',
+        choices: Array.isArray(row.choices) ? row.choices : undefined,
+        correctIndex: typeof ak.correctIndex === 'number' ? ak.correctIndex : 0,
+        correctIndices: Array.isArray(ak.correctIndices) ? ak.correctIndices : undefined,
+        correctBool: typeof ak.correctBool === 'boolean' ? ak.correctBool : undefined,
+        pairs: Array.isArray(ak.pairs) ? ak.pairs : undefined,
+        rubric: ak.rubric || '',
+        selectedInExam: row.selected_in_exam !== false
+      };
+    }
+
+    function mapQuestionToDbRow(q) {
+      const answer_key = {};
+      if (q.type === 'mcq' || q.type === 'image_mcq') answer_key.correctIndex = q.correctIndex ?? 0;
+      if (q.type === 'multi_select') answer_key.correctIndices = q.correctIndices || [];
+      if (q.type === 'true_false') answer_key.correctBool = !!q.correctBool;
+      if (q.type === 'matching') answer_key.pairs = q.pairs || [];
+      if (q.type === 'pisa_essay') answer_key.rubric = q.rubric || '';
+      return {
+        owner_email: state.supabaseCfg.adminTeacherEmail,
+        subject: q.subject || 'ชีววิทยา',
+        grade: q.grade || 'ม.4',
+        unit: q.unit || '',
+        q_type: q.type || 'mcq',
+        bloom_level: q.bloom || 'เข้าใจ (Understand)',
+        indicator: q.indicator || '',
+        stem: q.stem,
+        passage: q.passage || null,
+        image_url: q.image && !String(q.image).startsWith('data:') ? q.image : null,
+        choices: q.choices || null,
+        answer_key,
+        selected_in_exam: q.selectedInExam !== false
+      };
+    }
+
+    async function loadDataFromSupabase(silent = true) {
+      if (!state.supabaseCfg.connected || !supabaseClient) return;
+      try {
+        const email = (state.supabaseCfg.authEmail || '').toLowerCase();
+        if (!email) return;
+
+        // 1. Load questions (teacher gets all; student gets selected_in_exam=true)
+        const { data: qRows, error: qErr } = await supabaseClient
+          .from('questions')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (qErr) {
+          state.supabaseCfg.dbSynced = false;
+          state.supabaseCfg.syncNote = qErr.message;
+          if (!silent) showToast('ยังโหลดข้อสอบจาก Supabase ไม่ได้: ' + qErr.message, 'warning');
+          return;
+        }
+
+        if (Array.isArray(qRows) && qRows.length > 0) {
+          state.questions = qRows.map(mapDbRowToQuestion);
+        }
+
+        // 2. Load exams
+        const { data: exRows, error: exErr } = await supabaseClient
+          .from('exams')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (!exErr && Array.isArray(exRows) && exRows.length > 0) {
+          state.schedules = exRows.map(r => ({
+            id: r.id,
+            fromDb: true,
+            title: r.title,
+            subject: r.subject || 'ชีววิทยา',
+            grade: r.grade || 'ม.4/1',
+            roomCode: r.room_code,
+            date: r.exam_date || '',
+            time: r.exam_time || '',
+            durationMin: r.duration_min || 50,
+            questionCount: r.question_count || (qRows ? qRows.filter(x => x.selected_in_exam).length : 0),
+            active: !!r.is_active,
+            ownerId: 't1'
+          }));
+        }
+
+        // 3. Load student attempts for teacher proctor/grading view
+        if (isTeacherAuth()) {
+          const { data: attRows, error: attErr } = await supabaseClient
+            .from('exam_attempts')
+            .select('*')
+            .order('updated_at', { ascending: false })
+            .limit(50);
+
+          if (!attErr && Array.isArray(attRows) && attRows.length > 0) {
+            state.students = attRows.map((a, idx) => ({
+              id: a.id,
+              fromDb: true,
+              no: idx + 1,
+              code: a.student_code || '-',
+              name: a.student_name || a.student_email,
+              room: 'ม.4/1',
+              email: a.student_email,
+              answered: a.answers ? Object.keys(a.answers).length : 0,
+              total: Math.max(a.auto_max || 0, state.questions.filter(q => q.selectedInExam).length || 1),
+              exits: a.violations || 0,
+              status: a.status || 'taking',
+              extraMin: 0,
+              scoreAuto: a.auto_score ?? 0,
+              scoreEssay: a.essay_score ?? null,
+              logs: a.submitted_at ? [`ส่งข้อสอบเมื่อ ${new Date(a.submitted_at).toLocaleString('th-TH')}`] : ['กำลังทำข้อสอบใน Supabase']
+            }));
+            state.baseCohortExtra = { taking: 0, submitted: 0, not_started: 0, suspended: 0 };
+          }
+        }
+
+        state.supabaseCfg.dbSynced = true;
+        state.supabaseCfg.lastSync = nowTimeStr();
+        state.supabaseCfg.syncNote = `ซิงก์ล่าสุด: ${qRows ? qRows.length : 0} ข้อสอบ / ${exRows ? exRows.length : 0} ห้องสอบ`;
+        if (!silent) showToast('ดึงข้อมูลล่าสุดจาก Supabase เรียบร้อยแล้ว', 'success');
+        renderApp();
+      } catch (err) {
+        if (!silent) showToast('เกิดข้อผิดพลาดในการซิงก์ข้อมูล Supabase', 'danger');
+      }
+    }
+
+    async function sbInsertQuestion(qObj) {
+      if (!isTeacherAuth()) return { ok: false, localOnly: true };
+      const { data, error } = await supabaseClient
+        .from('questions')
+        .insert([mapQuestionToDbRow(qObj)])
+        .select()
+        .single();
+      if (error) {
+        showToast('บันทึกข้อสอบลง Supabase ไม่สำเร็จ: ' + error.message, 'danger');
+        return { ok: false, error };
+      }
+      return { ok: true, row: mapDbRowToQuestion(data) };
+    }
+
+    async function sbDeleteQuestion(id) {
+      if (!isTeacherAuth()) return true;
+      const isUuid = /^[0-9a-f-]{36}$/i.test(String(id));
+      if (!isUuid) return true;
+      const { error } = await supabaseClient.from('questions').delete().eq('id', id);
+      if (error) {
+        showToast('ลบข้อสอบบน Supabase ไม่สำเร็จ: ' + error.message, 'danger');
+        return false;
+      }
+      return true;
+    }
+
+    async function sbToggleQuestionSelected(id, selected) {
+      if (!isTeacherAuth()) return;
+      const isUuid = /^[0-9a-f-]{36}$/i.test(String(id));
+      if (!isUuid) return;
+      const { error } = await supabaseClient.from('questions').update({ selected_in_exam: selected }).eq('id', id);
+      if (error) showToast('อัปเดตสถานะข้อสอบบน Supabase ไม่สำเร็จ: ' + error.message, 'warning');
+    }
+
+    async function sbInsertSchedule(sc) {
+      if (!isTeacherAuth()) return { ok: false, localOnly: true };
+      const { data, error } = await supabaseClient
+        .from('exams')
+        .insert([{
+          owner_email: state.supabaseCfg.adminTeacherEmail,
+          title: sc.title,
+          subject: sc.subject,
+          grade: sc.grade,
+          room_code: sc.roomCode,
+          exam_date: sc.date,
+          exam_time: sc.time,
+          duration_min: sc.durationMin,
+          question_count: sc.questionCount,
+          is_active: sc.active
+        }])
+        .select()
+        .single();
+      if (error) {
+        showToast('สร้างห้องสอบบน Supabase ไม่สำเร็จ: ' + error.message, 'danger');
+        return { ok: false, error };
+      }
+      return { ok: true, data };
+    }
+
+    async function sbToggleSchedule(id, nextActive) {
+      if (!isTeacherAuth()) return true;
+      const isUuid = /^[0-9a-f-]{36}$/i.test(String(id));
+      if (!isUuid) return true;
+      const { error } = await supabaseClient.from('exams').update({ is_active: nextActive }).eq('id', id);
+      if (error) {
+        showToast('อัปเดตสถานะห้องสอบไม่สำเร็จ: ' + error.message, 'danger');
+        return false;
+      }
+      return true;
+    }
+
+    async function sbSaveStudentAttempt(payload) {
+      if (!state.supabaseCfg.connected || !supabaseClient || !state.supabaseCfg.authEmail) return;
+      try {
+        const sf = state.studentFlow;
+        if (sf.attemptId) {
+          await supabaseClient.from('exam_attempts').update({
+            ...payload,
+            updated_at: new Date().toISOString()
+          }).eq('id', sf.attemptId);
+        } else {
+          const { data, error } = await supabaseClient.from('exam_attempts').insert([{
+            room_code: sf.roomCode,
+            student_email: state.supabaseCfg.authEmail,
+            student_code: sf.studentCode,
+            student_name: sf.studentName,
+            ...payload,
+            updated_at: new Date().toISOString()
+          }]).select().single();
+          if (!error && data && data.id) sf.attemptId = data.id;
+        }
+        state.supabaseCfg.lastSync = nowTimeStr();
+      } catch (e) {}
+    }
+
     async function connectSupabase(url, anonKey, silent = false) {
-      const cleanUrl = String(url || '').trim();
+      const cleanUrl = String(url || '').trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
       const cleanKey = String(anonKey || '').trim();
       if (!cleanUrl || !cleanKey) {
         if (!silent) showToast('กรุณากรอก Supabase Project URL และ Anon Key', 'warning');
@@ -456,32 +2929,65 @@ create policy "profiles_allowed_users" on public.profiles
         if (data && data.session && data.session.user) {
           const email = data.session.user.email || '';
           const low = email.toLowerCase();
-          if (low === state.supabaseCfg.adminTeacherEmail || low.endsWith('@' + state.supabaseCfg.allowedDomain)) {
+          if (low === state.supabaseCfg.adminTeacherEmail.toLowerCase() || low.endsWith('@' + state.supabaseCfg.allowedDomain)) {
             state.supabaseCfg.authEmail = email;
-            if (low.endsWith('@' + state.supabaseCfg.allowedDomain)) state.studentFlow.studentEmail = email;
+            if (low.endsWith('@' + state.supabaseCfg.allowedDomain)) {
+              state.studentFlow.studentEmail = email;
+              state.studentFlow.studentName = data.session.user.user_metadata?.full_name || email;
+              const prefix = email.split('@')[0];
+              if (/^\d+$/.test(prefix)) state.studentFlow.studentCode = prefix;
+            }
+            await loadDataFromSupabase(true);
           } else {
             await supabaseClient.auth.signOut();
             showToast('อนุญาตเฉพาะครู (pormatrix@gmail.com) และนักเรียน (@ndlp.go.th) เท่านั้น', 'danger');
           }
         }
-        if (!silent) showToast('เชื่อมต่อฐานข้อมูล Supabase สำเร็จ พร้อมใช้งาน Google Login (@ndlp.go.th)', 'success');
+        if (!silent) showToast('เชื่อมต่อฐานข้อมูล Supabase สำเร็จ', 'success');
         renderApp();
         return true;
       } catch (err) {
         state.supabaseCfg.connected = false;
-        if (!silent) showToast('เชื่อมต่อ Supabase ไม่สำเร็จ กรุณาตรวจสอบ URL และ Anon Key', 'danger');
+        if (!silent) showToast('เชื่อมต่อ Supabase ไม่สำเร็จ กรุณาตรวจสอบ URL และ Key', 'danger');
         return false;
       }
     }
 
+    async function signInWithGoogleOAuth(hintDomain = '') {
+      if (!state.supabaseCfg.connected || !supabaseClient) {
+        showToast('กรุณาเชื่อมต่อ Supabase ก่อนใช้งาน Google Login', 'warning');
+        return;
+      }
+      try {
+        const opts = { redirectTo: window.location.href };
+        if (hintDomain) opts.queryParams = { hd: hintDomain };
+        const { error } = await supabaseClient.auth.signInWithOAuth({
+          provider: 'google',
+          options: opts
+        });
+        if (error) showToast('ไม่สามารถเปิด Google OAuth ได้: ' + error.message, 'danger');
+      } catch (e) {
+        showToast('เกิดข้อผิดพลาดในการเชื่อมต่อ Google OAuth', 'danger');
+      }
+    }
+
+    async function signOutSupabase() {
+      if (supabaseClient) {
+        try { await supabaseClient.auth.signOut(); } catch (e) {}
+      }
+      state.supabaseCfg.authEmail = '';
+      state.supabaseCfg.dbSynced = false;
+      state.studentFlow.step = 'login';
+      showToast('ออกจากระบบเรียบร้อยแล้ว', 'info');
+      renderApp();
+    }
+
     async function syncToSupabase(table, payload) {
-      if (!state.supabaseCfg.connected || !supabaseClient) return;
+      if (!state.supabaseCfg.connected || !supabaseClient || !state.supabaseCfg.authEmail) return;
       try {
         await supabaseClient.from(table).insert([payload]);
         state.supabaseCfg.lastSync = nowTimeStr();
-      } catch (e) {
-        // Keep local prototype state uninterrupted if table isn't created yet
-      }
+      } catch (e) {}
     }
 
     function copyTextFallback(text) {
@@ -620,7 +3126,7 @@ create policy "profiles_allowed_users" on public.profiles
 
       const mobileBtn = document.getElementById('btn-mobile-menu');
       if (mobileBtn) {
-        if (state.appMode === 'teacher') mobileBtn.classList.remove('hidden');
+        if (state.appMode === 'teacher' && isTeacherAuth()) mobileBtn.classList.remove('hidden');
         else mobileBtn.classList.add('hidden');
       }
 
@@ -663,7 +3169,7 @@ create policy "profiles_allowed_users" on public.profiles
               <div class="flex flex-wrap gap-3 pt-1">
                 <button id="portal-go-teacher" class="px-5 py-3 rounded-xl bg-gold-400 hover:bg-gold-300 text-navy-950 font-heading font-semibold text-sm flex items-center gap-2 shadow-lg transition">
                   <i data-lucide="shield-check" class="w-4 h-4"></i>
-                  ทดลองระบบครูผู้สอน (9 เมนูครบชุด)
+                  เข้าสู่ระบบครูผู้สอน (ล็อกสิทธิ์)
                 </button>
                 <button id="portal-go-student" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-heading font-semibold text-sm flex items-center gap-2 transition">
                   <i data-lucide="graduation-cap" class="w-4 h-4"></i>
@@ -684,8 +3190,8 @@ create policy "profiles_allowed_users" on public.profiles
                 </div>
                 <div class="grid grid-cols-2 gap-3 text-center">
                   <div class="bg-navy-900/70 rounded-xl p-3 border border-white/10">
-                    <div class="text-xs text-slate-300">กำลังสอบ</div>
-                    <div class="font-heading text-2xl font-bold text-emerald-400">${counts.taking}</div>
+                    <div class="text-xs text-slate-300">นักเรียนทั้งหมด (ม.1–ม.6)</div>
+                    <div class="font-heading text-2xl font-bold text-emerald-400">${state.students.length}</div>
                   </div>
                   <div class="bg-navy-900/70 rounded-xl p-3 border border-white/10">
                     <div class="text-xs text-slate-300">ส่งแล้ว</div>
@@ -748,7 +3254,53 @@ create policy "profiles_allowed_users" on public.profiles
       { id: 'reports', label: 'รายงานผล & ตั้งค่า', icon: 'settings' }
     ];
 
+    function renderTeacherGate() {
+      const currentEmail = (state.supabaseCfg.authEmail || '').trim();
+      const isWrongUser = currentEmail && currentEmail.toLowerCase() !== state.supabaseCfg.adminTeacherEmail.toLowerCase();
+      return `
+        <div class="max-w-md mx-auto px-4 py-14">
+          <div class="bg-white dark:bg-navy-900 rounded-3xl border-2 border-navy-200 dark:border-gold-500/40 shadow-2xl overflow-hidden">
+            <div class="bg-navy-900 text-white p-6 text-center border-b-4 border-gold-400">
+              <img src="${SCHOOL_EMBLEM}" alt="ตราโรงเรียนบ้านห้วยลาด" class="w-16 h-16 rounded-full border-2 border-gold-400 bg-white mx-auto mb-3" />
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-400/20 text-gold-300 text-xs font-heading mb-2">
+                <i data-lucide="lock" class="w-3.5 h-3.5"></i> พื้นที่สงวนสิทธิ์
+              </div>
+              <h2 class="font-heading text-xl font-bold">เฉพาะครูผู้สอนเท่านั้น</h2>
+              <p class="text-xs text-slate-300 mt-1">ระบบซ่อนคลังข้อสอบ เฉลย และห้องคุมสอบทั้งหมดจากนักเรียน</p>
+            </div>
+            <div class="p-6 space-y-4 text-center">
+              ${isWrongUser ? `
+                <div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300">
+                  บัญชีปัจจุบัน (<strong class="font-mono">${escapeHtml(currentEmail)}</strong>) ไม่มีสิทธิ์เข้าหน้าครูผู้สอน กรุณาออกจากระบบแล้วล็อกอินด้วย <strong>pormatrix@gmail.com</strong>
+                </div>
+              ` : `
+                <p class="text-sm text-slate-600 dark:text-slate-300">
+                  กรุณายืนยันตัวตนด้วยบัญชี Google<br/>
+                  <strong class="font-mono text-navy-800 dark:text-gold-300">pormatrix@gmail.com</strong>
+                </p>
+              `}
+              <button id="btn-gate-google-login" class="w-full py-3 px-4 rounded-xl bg-navy-800 hover:bg-navy-700 text-gold-300 font-heading font-semibold text-sm flex items-center justify-center gap-2.5 shadow-md transition">
+                <span class="w-5 h-5 rounded-full bg-gold-400 text-navy-950 flex items-center justify-center text-xs font-bold">G</span>
+                เข้าสู่ระบบครูผู้สอนด้วย Google
+              </button>
+              ${isWrongUser ? `
+                <button id="btn-gate-signout" class="w-full py-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 font-heading text-xs font-semibold transition">
+                  ออกจากบัญชีนักเรียนปัจจุบัน
+                </button>
+              ` : ''}
+              <button id="btn-gate-go-student" class="w-full py-2.5 rounded-xl border border-slate-300 dark:border-navy-700 text-slate-600 dark:text-slate-300 font-heading text-xs font-semibold hover:bg-slate-50 dark:hover:bg-navy-800 transition">
+                ← กลับไปหน้าเข้าสอบนักเรียน
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderTeacherShell() {
+      if (!isTeacherAuth()) {
+        return renderTeacherGate();
+      }
       const teacher = getCurrentTeacher();
       const sidebarItems = TEACHER_MENUS.map(m => {
         const active = state.teacherMenu === m.id;
@@ -781,11 +3333,22 @@ create policy "profiles_allowed_users" on public.profiles
         <div class="max-w-7xl mx-auto flex relative min-h-[calc(100vh-4rem)]">
           <!-- Sidebar -->
           <aside class="${state.mobileMenuOpen ? 'fixed inset-y-16 left-0 z-30 block' : 'hidden'} lg:block w-64 shrink-0 bg-white dark:bg-navy-900 border-r border-slate-200 dark:border-navy-800 p-4 space-y-4 overflow-y-auto no-print">
-            <!-- Single Teacher Profile Card -->
-            <div class="p-3 rounded-xl bg-navy-50 dark:bg-navy-800 border border-navy-100 dark:border-navy-700">
-              <div class="text-[11px] font-heading font-semibold text-navy-600 dark:text-gold-300 uppercase">บัญชีครูผู้ดูแลระบบ</div>
-              <div class="font-heading font-semibold text-sm text-navy-900 dark:text-white mt-0.5 truncate">${escapeHtml(teacher.name)}</div>
-              <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">${escapeHtml(teacher.email)}</div>
+            <!-- Single Teacher Profile Card (V2.0 Supabase Auth) -->
+            <div class="p-3 rounded-xl bg-navy-50 dark:bg-navy-800 border border-navy-100 dark:border-navy-700 space-y-2">
+              <div class="flex items-center justify-between gap-1">
+                <div class="text-[11px] font-heading font-semibold text-navy-600 dark:text-gold-300 uppercase">V2.0 Supabase</div>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-heading font-semibold ${isTeacherAuth() ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300'}">${isTeacherAuth() ? 'ออนไลน์' : 'ยังไม่ล็อกอิน'}</span>
+              </div>
+              <div class="font-heading font-semibold text-sm text-navy-900 dark:text-white truncate">${escapeHtml(teacher.name)}</div>
+              <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">${escapeHtml(state.supabaseCfg.authEmail || teacher.email)}</div>
+              ${isTeacherAuth() ? `
+                <div class="flex gap-1.5 pt-1">
+                  <button id="btn-teacher-sync" class="flex-1 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-gold-300 font-heading text-[11px] font-semibold transition">ซิงก์ข้อมูล</button>
+                  <button id="btn-teacher-logout" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-navy-600 text-[11px] font-heading hover:bg-rose-50 dark:hover:bg-rose-950/30">ออก</button>
+                </div>
+              ` : `
+                <button id="btn-teacher-google-login" class="w-full py-1.5 rounded-lg bg-gold-400 hover:bg-gold-300 text-navy-950 font-heading text-[11px] font-semibold transition">ล็อกอินครู (Google)</button>
+              `}
             </div>
 
             <nav class="space-y-1">${sidebarItems}</nav>
@@ -880,9 +3443,10 @@ create policy "profiles_allowed_users" on public.profiles
     // 2. Manage Students
     function renderTeacherStudents() {
       const q = state.studentSearch.trim().toLowerCase();
-      const filtered = state.students.filter(s =>
-        s.name.toLowerCase().includes(q) || s.code.includes(q) || s.email.toLowerCase().includes(q)
-      );
+      const filtered = state.students.filter(s => {
+        if (state.studentRoomFilter !== 'ทั้งหมด' && s.room !== state.studentRoomFilter) return false;
+        return s.name.toLowerCase().includes(q) || s.code.includes(q) || s.email.toLowerCase().includes(q);
+      });
 
       return `
         <div class="space-y-5">
@@ -906,7 +3470,14 @@ create policy "profiles_allowed_users" on public.profiles
           <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-navy-800 p-4 space-y-4 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <input id="student-search-input" type="text" value="${escapeHtml(state.studentSearch)}" placeholder="ค้นหาชื่อ, รหัสนักเรียน หรืออีเมล..." class="w-full sm:w-80 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800 text-sm focus:outline-none focus:ring-2 focus:ring-gold-400" />
-              <div class="text-xs text-slate-500 dark:text-slate-400">แสดงรายชื่อตัวอย่าง ${filtered.length} คน (รวมทั้งห้อง ม.4/1 จำนวน ${getProctorCounts().total} คน)</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">แสดง <strong>${filtered.length}</strong> คน (รายชื่อจริง ม.1/1–ม.6/1 รวมทั้งหมด ${state.students.length} คน)</div>
+            </div>
+            <div class="flex flex-wrap gap-1.5 items-center">
+              ${['ทั้งหมด','ม.1/1','ม.2/1','ม.3/1','ม.4/1','ม.5/1','ม.6/1'].map(rm => {
+                const cnt = rm === 'ทั้งหมด' ? state.students.length : state.students.filter(st => st.room === rm).length;
+                const active = state.studentRoomFilter === rm;
+                return `<button data-sroom="${rm}" class="px-3 py-1 rounded-lg text-xs font-heading transition ${active ? 'bg-navy-800 text-gold-300 dark:bg-gold-400 dark:text-navy-950 font-semibold' : 'bg-slate-100 dark:bg-navy-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-navy-700'}">${rm} (${cnt})</button>`;
+              }).join('')}
             </div>
 
             <div class="overflow-x-auto">
@@ -951,7 +3522,7 @@ create policy "profiles_allowed_users" on public.profiles
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="font-heading text-xl font-bold text-navy-900 dark:text-white">คลังข้อสอบส่วนตัว & ระบบ AI ช่วยครู</h2>
-              <p class="text-sm text-slate-500 dark:text-slate-400">เจ้าของคลัง: <strong class="text-navy-700 dark:text-gold-300">${escapeHtml(getCurrentTeacher().name)}</strong> • แยกวิชา ระดับชั้น หน่วยการเรียนรู้ และระดับ Bloom's Taxonomy</p>
+              <p class="text-sm text-slate-500 dark:text-slate-400">เจ้าของคลัง: <strong class="text-navy-700 dark:text-gold-300">${escapeHtml(getCurrentTeacher().name)}</strong> • ${isTeacherAuth() ? '<span class="text-emerald-600 dark:text-emerald-400 font-medium">บันทึกตรงลงฐานข้อมูล Supabase จริง</span>' : '<span class="text-amber-600 dark:text-amber-400">ล็อกอิน Google ฝั่งซ้ายเพื่อบันทึกลง Supabase จริง</span>'}</p>
             </div>
             <div class="flex flex-wrap gap-2">
               <button id="btn-ai-gen" class="px-4 py-2 rounded-xl bg-gradient-to-r from-gold-500 to-amber-500 hover:from-gold-400 hover:to-amber-400 text-navy-950 font-heading text-sm font-semibold flex items-center gap-2 shadow-sm transition">
@@ -1107,7 +3678,7 @@ create policy "profiles_allowed_users" on public.profiles
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="font-heading text-xl font-bold text-navy-900 dark:text-white">จัดตารางสอบและเปิดห้องสอบ</h2>
-              <p class="text-sm text-slate-500 dark:text-slate-400">กำหนดวัน เวลา ระยะเวลาสอบ และรหัสเข้าห้องสอบ</p>
+              <p class="text-sm text-slate-500 dark:text-slate-400">กำหนดวัน เวลา ระยะเวลาสอบ และรหัสเข้าห้องสอบ • ${isTeacherAuth() ? '<span class="text-emerald-600 dark:text-emerald-400 font-medium">ซิงก์กับตาราง exams ใน Supabase แล้ว</span>' : '<span class="text-amber-600 dark:text-amber-400">ล็อกอินครูเพื่อเปิดห้องสอบจริง</span>'}</p>
             </div>
             <button id="btn-add-schedule" class="px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-gold-300 font-heading text-sm font-medium flex items-center gap-2 transition">
               <i data-lucide="calendar-plus" class="w-4 h-4"></i>
@@ -1489,7 +4060,7 @@ create policy "profiles_allowed_users" on public.profiles
                 <input id="sb-url-input" type="url" value="${escapeHtml(state.supabaseCfg.url)}" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800 font-mono text-xs" />
               </div>
               <div>
-                <label class="block text-xs font-heading text-slate-600 dark:text-slate-300 mb-1">Supabase Anon Public Key</label>
+                <label class="block text-xs font-heading text-slate-600 dark:text-slate-300 mb-1">Supabase Publishable / Anon Key</label>
                 <input id="sb-key-input" type="password" value="${escapeHtml(state.supabaseCfg.anonKey)}" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800 font-mono text-xs" />
               </div>
             </div>
@@ -1516,14 +4087,14 @@ create policy "profiles_allowed_users" on public.profiles
             <h3 class="font-heading font-semibold text-base mb-3">แผนการพัฒนาระบบ (Roadmap V1.0 – V6.0)</h3>
             <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
               ${[
-                ['V1.0', 'สร้างข้อสอบ ทำข้อสอบ ตรวจคะแนน (ต้นแบบปัจจุบัน ✓)'],
-                ['V2.0', 'ฐานข้อมูลออนไลน์ Supabase และระบบสมาชิกทั้งโรงเรียน'],
+                ['V1.0', 'สร้างข้อสอบ ทำข้อสอบ ตรวจคะแนน (เสร็จสมบูรณ์ ✓)'],
+                ['V2.0', 'ฐานข้อมูลออนไลน์ Supabase เฉพาะครูยุรนันท์ + นักเรียน @ndlp.go.th (ใช้งานจริงปัจจุบัน ✓)'],
                 ['V3.0', 'ระบบคุมสอบและตรวจจับเหตุการณ์ผิดปกติ Realtime'],
                 ['V4.0', 'วิเคราะห์ข้อสอบ (p, r, KR-20) และรายงานผล Excel/PDF'],
-                ['V5.0', 'AI ช่วยสร้างข้อสอบจาก Word/PDF/PPT และแนะนำซ่อมเสริม'],
-                ['V6.0', 'ระบบบริหารการสอบทั้งโรงเรียนและสำรองข้อมูล Google Drive']
+                ['V5.0', 'AI ช่วยสร้างข้อสอบผ่าน Gemini Pro (JSON Import ✓)'],
+                ['V6.0', 'ระบบบริหารการสอบทั้งโรงเรียน (ข้ามได้สำหรับใช้คนเดียว)']
               ].map(([v, desc], i) => `
-                <div class="p-3 rounded-xl border ${i === 0 ? 'border-gold-400 bg-gold-50/50 dark:bg-gold-900/20' : 'border-slate-200 dark:border-navy-700 bg-slate-50 dark:bg-navy-800/50'}">
+                <div class="p-3 rounded-xl border ${i === 1 ? 'border-gold-400 bg-gold-50/50 dark:bg-gold-900/20' : 'border-slate-200 dark:border-navy-700 bg-slate-50 dark:bg-navy-800/50'}">
                   <div class="font-heading font-bold text-navy-800 dark:text-gold-300">${v}</div>
                   <div class="mt-0.5 text-slate-600 dark:text-slate-300">${desc}</div>
                 </div>
@@ -1617,13 +4188,15 @@ create policy "profiles_allowed_users" on public.profiles
 
             <div class="space-y-3">
               <div class="text-xs font-heading font-semibold text-slate-500 uppercase">รายวิชาที่เปิดสอบขณะนี้</div>
-              ${state.schedules.filter(sc => sc.active).map(sc => `
+              ${state.schedules.filter(sc => sc.active).length === 0 ? `
+                <div class="p-6 text-center rounded-xl bg-slate-50 dark:bg-navy-800 text-sm text-slate-500">ขณะนี้ยังไม่มีห้องสอบที่เปิดใช้งาน กรุณารอครูเปิดห้องสอบครับ</div>
+              ` : state.schedules.filter(sc => sc.active).map(sc => `
                 <div class="p-4 rounded-xl border-2 border-gold-400 bg-gold-50/40 dark:bg-gold-900/10 flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div class="font-heading font-semibold text-navy-900 dark:text-white">${escapeHtml(sc.title)}</div>
-                    <div class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">จำนวน 6 ข้อตัวอย่าง (จากชุด 30 ข้อ) • เวลา ${sc.durationMin} นาที • รหัสห้อง ${sc.roomCode}</div>
+                    <div class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">จำนวน ${sc.questionCount || state.questions.filter(q => q.selectedInExam).length} ข้อ • เวลา ${sc.durationMin} นาที • รหัสห้อง ${escapeHtml(sc.roomCode)}</div>
                   </div>
-                  <button id="btn-choose-exam" class="px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-gold-300 font-heading text-sm font-semibold transition">เลือกวิชานี้ →</button>
+                  <button data-choose-exam="${sc.id}" data-choose-room="${escapeHtml(sc.roomCode)}" class="px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-gold-300 font-heading text-sm font-semibold transition">เลือกวิชานี้ →</button>
                 </div>
               `).join('')}
             </div>
@@ -1982,7 +4555,7 @@ create policy "profiles_allowed_users" on public.profiles
     // =========================================================================
     // STUDENT EXAM ACTIONS & ANTI-CHEAT LOGIC
     // =========================================================================
-    function startStudentExam() {
+    async function startStudentExam() {
       const sf = state.studentFlow;
       // Pick biology questions & optionally shuffle
       let pool = state.questions.filter(q => q.ownerId === 't1' && q.selectedInExam).map(q => {
@@ -2006,8 +4579,12 @@ create policy "profiles_allowed_users" on public.profiles
       sf.violations = 0;
       sf.violationLogs = [];
       sf.suspended = false;
+      sf.attemptId = null;
       sf.lastSavedAt = nowTimeStr();
       sf.step = 'exam';
+      if (state.supabaseCfg.connected && state.supabaseCfg.authEmail) {
+        sbSaveStudentAttempt({ answers: {}, violations: 0, status: 'taking', auto_score: 0, auto_max: pool.length });
+      }
 
       if (sf.timerId) clearInterval(sf.timerId);
       sf.timerId = setInterval(() => {
@@ -2029,7 +4606,8 @@ create policy "profiles_allowed_users" on public.profiles
       if (state.appMode !== 'student' || sf.step !== 'exam' || sf.suspended) return;
       sf.violations += 1;
       const logEntry = `${nowTimeStr()} — ${reason} (ครั้งที่ ${sf.violations})`;
-      syncToSupabase('proctor_logs', { student_code: sf.studentCode, event_type: 'tab_switch', detail: logEntry });
+      syncToSupabase('proctor_logs', { attempt_id: sf.attemptId || null, student_code: sf.studentCode, student_email: state.supabaseCfg.authEmail || sf.studentEmail, event_type: 'tab_switch', detail: logEntry });
+      sbSaveStudentAttempt({ answers: sf.answers, violations: sf.violations, status: sf.violations >= 3 ? 'suspended' : 'warning' });
       sf.violationLogs.unshift(logEntry);
 
       // Sync with teacher proctor student A (s1)
@@ -2095,7 +4673,7 @@ create policy "profiles_allowed_users" on public.profiles
       sf.receiptId = 'BHL-' + Math.floor(100000 + Math.random() * 900000);
       sf.submittedAt = new Date().toLocaleString('th-TH');
       sf.step = 'receipt';
-      syncToSupabase('exam_attempts', { student_email: sf.studentEmail, student_code: sf.studentCode, answers: sf.answers, violations: sf.violations, status: 'submitted', auto_score: score, submitted_at: new Date().toISOString() });
+      sbSaveStudentAttempt({ answers: sf.answers, violations: sf.violations, status: 'submitted', auto_score: score, auto_max: max, submitted_at: new Date().toISOString() });
 
       // Sync to proctor table
       const stu = state.students.find(s => s.code === sf.studentCode);
@@ -2239,7 +4817,30 @@ create policy "profiles_allowed_users" on public.profiles
         });
       });
 
+      // Teacher Auth Gate buttons (Strict pormatrix@gmail.com Lock)
+      const btnGateLogin = document.getElementById('btn-gate-google-login');
+      if (btnGateLogin) btnGateLogin.addEventListener('click', () => signInWithGoogleOAuth(''));
+      const btnGateSignOut = document.getElementById('btn-gate-signout');
+      if (btnGateSignOut) btnGateSignOut.addEventListener('click', signOutSupabase);
+      const btnGateStudent = document.getElementById('btn-gate-go-student');
+      if (btnGateStudent) btnGateStudent.addEventListener('click', () => switchAppMode('student'));
+
+      // Teacher Auth & Sync buttons (V2.0)
+      const btnTLogin = document.getElementById('btn-teacher-google-login');
+      if (btnTLogin) btnTLogin.addEventListener('click', () => signInWithGoogleOAuth(''));
+      const btnTLogout = document.getElementById('btn-teacher-logout');
+      if (btnTLogout) btnTLogout.addEventListener('click', signOutSupabase);
+      const btnTSync = document.getElementById('btn-teacher-sync');
+      if (btnTSync) btnTSync.addEventListener('click', () => loadDataFromSupabase(false));
+
       // Students search & import
+      document.querySelectorAll('[data-sroom]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.studentRoomFilter = btn.getAttribute('data-sroom');
+          renderApp();
+        });
+      });
+
       const sSearch = document.getElementById('student-search-input');
       if (sSearch) {
         sSearch.addEventListener('input', (e) => {
@@ -2305,10 +4906,12 @@ create policy "profiles_allowed_users" on public.profiles
       });
 
       document.querySelectorAll('[data-del-q]').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           const id = btn.getAttribute('data-del-q');
+          const ok = await sbDeleteQuestion(id);
+          if (!ok) return;
           state.questions = state.questions.filter(q => q.id !== id);
-          showToast('ลบข้อสอบออกจากคลังแล้ว', 'info');
+          showToast(isTeacherAuth() ? 'ลบข้อสอบออกจาก Supabase แล้ว' : 'ลบข้อสอบออกจากคลังแล้ว', 'info');
           renderApp();
         });
       });
@@ -2369,15 +4972,17 @@ create policy "profiles_allowed_users" on public.profiles
           document.getElementById('btn-copy-gemini-prompt').addEventListener('click', () => {
             copyTextFallback(geminiPrompt);
           });
-          document.getElementById('confirm-ai-gen').addEventListener('click', () => {
+          document.getElementById('confirm-ai-gen').addEventListener('click', async () => {
             try {
               const raw = document.getElementById('ai-json-input').value.trim().replace(/^```json\s*/i, '').replace(/```$/, '');
               const parsed = JSON.parse(raw);
               const list = Array.isArray(parsed) ? parsed : [parsed];
               let added = 0;
-              list.forEach((item, idx) => {
-                if (!item || !item.stem || !Array.isArray(item.choices) || item.choices.length < 2) return;
-                state.questions.unshift({
+              let savedCloud = 0;
+              for (let idx = 0; idx < list.length; idx++) {
+                const item = list[idx];
+                if (!item || !item.stem || !Array.isArray(item.choices) || item.choices.length < 2) continue;
+                const qObj = {
                   id: 'q' + Date.now() + '_' + idx,
                   ownerId: state.currentTeacherId,
                   subject: item.subject || 'ชีววิทยา',
@@ -2390,15 +4995,25 @@ create policy "profiles_allowed_users" on public.profiles
                   choices: item.choices,
                   correctIndex: typeof item.correctIndex === 'number' ? item.correctIndex : 0,
                   selectedInExam: true
-                });
-                added++;
-              });
+                };
+                if (isTeacherAuth()) {
+                  const res = await sbInsertQuestion(qObj);
+                  if (res.ok && res.row) {
+                    state.questions.unshift(res.row);
+                    savedCloud++;
+                    added++;
+                  }
+                } else {
+                  state.questions.unshift(qObj);
+                  added++;
+                }
+              }
               if (added === 0) {
                 showToast('ไม่พบข้อสอบที่รูปแบบถูกต้องใน JSON', 'warning');
                 return;
               }
               closeModal();
-              showToast(`นำเข้าข้อสอบจาก Gemini Pro สำเร็จ ${added} ข้อ (กรุณาตรวจสอบก่อนเผยแพร่)`, 'success');
+              showToast(savedCloud > 0 ? `บันทึกข้อสอบจาก Gemini Pro ลง Supabase สำเร็จ ${savedCloud} ข้อ` : `นำเข้าข้อสอบจาก Gemini Pro สำเร็จ ${added} ข้อ`, 'success');
               renderApp();
             } catch (err) {
               showToast('รูปแบบ JSON ไม่ถูกต้อง กรุณาตรวจสอบเครื่องหมายปีกกาหรือคัดลอกจาก Gemini Pro ใหม่อีกครั้ง', 'danger');
@@ -2427,10 +5042,10 @@ create policy "profiles_allowed_users" on public.profiles
             </div>
           `);
           bindModalClose();
-          document.getElementById('confirm-add-q').addEventListener('click', () => {
+          document.getElementById('confirm-add-q').addEventListener('click', async () => {
             const stem = document.getElementById('new-q-stem').value.trim();
             if (!stem) { showToast('กรุณากรอกคำถาม', 'warning'); return; }
-            state.questions.unshift({
+            const qObj = {
               id: 'q' + Date.now(), ownerId: state.currentTeacherId, subject: 'ชีววิทยา', grade: 'ม.4',
               unit: 'หน่วยที่ 2 เซลล์ของสิ่งมีชีวิต', type: 'mcq', bloom: 'เข้าใจ (Understand)', indicator: 'ว 1.2 ม.4/1',
               stem,
@@ -2441,9 +5056,18 @@ create policy "profiles_allowed_users" on public.profiles
                 document.getElementById('new-q-c4').value.trim() || 'ตัวเลือก ง'
               ],
               correctIndex: 0, selectedInExam: true
-            });
-            closeModal();
-            showToast('เพิ่มข้อสอบลงคลังส่วนตัวเรียบร้อย', 'success');
+            };
+            if (isTeacherAuth()) {
+              const res = await sbInsertQuestion(qObj);
+              if (!res.ok) return;
+              state.questions.unshift(res.row);
+              closeModal();
+              showToast('บันทึกข้อสอบลงฐานข้อมูล Supabase เรียบร้อย', 'success');
+            } else {
+              state.questions.unshift(qObj);
+              closeModal();
+              showToast('เพิ่มข้อสอบลงคลังจำลองแล้ว (ล็อกอินครูเพื่อบันทึกจริง)', 'success');
+            }
             renderApp();
           });
         });
@@ -2451,9 +5075,12 @@ create policy "profiles_allowed_users" on public.profiles
 
       // Builder toggles
       document.querySelectorAll('[data-toggle-exam-q]').forEach(cb => {
-        cb.addEventListener('change', () => {
+        cb.addEventListener('change', async () => {
           const q = state.questions.find(item => item.id === cb.getAttribute('data-toggle-exam-q'));
-          if (q) q.selectedInExam = cb.checked;
+          if (q) {
+            q.selectedInExam = cb.checked;
+            await sbToggleQuestionSelected(q.id, cb.checked);
+          }
           renderApp();
         });
       });
@@ -2474,13 +5101,16 @@ create policy "profiles_allowed_users" on public.profiles
         });
       }
 
-      // Schedule toggles
+      // Schedule toggles (V2.0 Supabase)
       document.querySelectorAll('[data-toggle-sched]').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           const sc = state.schedules.find(s => s.id === btn.getAttribute('data-toggle-sched'));
           if (sc) {
-            sc.active = !sc.active;
-            showToast(sc.active ? `เปิดห้องสอบ ${sc.roomCode} แล้ว` : `ปิดห้องสอบ ${sc.roomCode} แล้ว`, 'info');
+            const next = !sc.active;
+            const ok = await sbToggleSchedule(sc.id, next);
+            if (!ok) return;
+            sc.active = next;
+            showToast(sc.active ? `เปิดห้องสอบ ${sc.roomCode} บน Supabase แล้ว` : `ปิดห้องสอบ ${sc.roomCode} แล้ว`, 'info');
             renderApp();
           }
         });
@@ -2489,13 +5119,85 @@ create policy "profiles_allowed_users" on public.profiles
       const btnAddSched = document.getElementById('btn-add-schedule');
       if (btnAddSched) {
         btnAddSched.addEventListener('click', () => {
-          const code = 'BHL' + Math.floor(100 + Math.random() * 899);
-          state.schedules.push({
-            id: 'ex' + Date.now(), title: 'สอบเก็บคะแนนท้ายบท (สร้างใหม่)', subject: 'ชีววิทยา', grade: 'ม.4/1',
-            roomCode: code, date: '2027-01-15', time: '13:00 - 13:40', durationMin: 40, questionCount: 20, active: true, ownerId: state.currentTeacherId
+          const defaultCode = 'BHL' + Math.floor(100 + Math.random() * 899);
+          const today = new Date().toISOString().slice(0, 10);
+          openModal(`
+            <div class="bg-white dark:bg-navy-900 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+              <h3 class="font-heading text-lg font-bold">สร้างตารางสอบใหม่ (ม.1 – ม.6)</h3>
+              <div class="space-y-3 text-sm">
+                <div>
+                  <label class="block text-xs font-heading text-slate-500 mb-1">ชื่อการสอบ</label>
+                  <input id="sc-title" type="text" value="สอบเก็บคะแนน" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-xs font-heading text-slate-500 mb-1">วิชา</label>
+                    <input id="sc-subject" type="text" value="ชีววิทยา" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-heading text-slate-500 mb-1">ระดับชั้น</label>
+                    <select id="sc-grade" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800">
+                      <option value="ม.1/1">ม.1/1 (15 คน)</option>
+                      <option value="ม.2/1">ม.2/1 (22 คน)</option>
+                      <option value="ม.3/1">ม.3/1 (27 คน)</option>
+                      <option value="ม.4/1" selected>ม.4/1 (25 คน)</option>
+                      <option value="ม.5/1">ม.5/1 (23 คน)</option>
+                      <option value="ม.6/1">ม.6/1 (25 คน)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-xs font-heading text-slate-500 mb-1">วันที่สอบ</label>
+                    <input id="sc-date" type="date" value="${today}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-heading text-slate-500 mb-1">เวลาสอบ</label>
+                    <input id="sc-time" type="text" value="09:00 - 09:50" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-xs font-heading text-slate-500 mb-1">ระยะเวลา (นาที)</label>
+                    <input id="sc-dur" type="number" value="50" min="5" max="180" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-heading text-slate-500 mb-1">รหัสเข้าห้องสอบ</label>
+                    <input id="sc-code" type="text" value="${defaultCode}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800 font-mono uppercase" />
+                  </div>
+                </div>
+              </div>
+              <div class="flex justify-end gap-2">
+                <button id="modal-close-btn" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-navy-700 text-sm">ยกเลิก</button>
+                <button id="confirm-add-sched" class="px-4 py-2 rounded-xl bg-navy-800 text-gold-300 font-heading text-sm font-semibold">สร้างและเปิดห้องสอบ</button>
+              </div>
+            </div>
+          `);
+          bindModalClose();
+          document.getElementById('confirm-add-sched').addEventListener('click', async () => {
+            const title = document.getElementById('sc-title').value.trim() || 'สอบเก็บคะแนน';
+            const subject = document.getElementById('sc-subject').value.trim() || 'ชีววิทยา';
+            const grade = document.getElementById('sc-grade').value;
+            const date = document.getElementById('sc-date').value || today;
+            const time = document.getElementById('sc-time').value.trim() || '09:00 - 09:50';
+            const durationMin = parseInt(document.getElementById('sc-dur').value, 10) || 50;
+            const code = (document.getElementById('sc-code').value.trim() || defaultCode).toUpperCase();
+            const qCount = state.questions.filter(q => q.selectedInExam).length;
+            const sc = { id: 'ex' + Date.now(), title: `${title} ${subject} ${grade}`, subject, grade, roomCode: code, date, time, durationMin, questionCount: qCount, active: true, ownerId: state.currentTeacherId };
+            if (isTeacherAuth()) {
+              const res = await sbInsertSchedule(sc);
+              if (!res.ok) return;
+              sc.id = res.data.id;
+              sc.fromDb = true;
+              state.schedules.unshift(sc);
+              showToast(`สร้างและเปิดห้องสอบ ${code} (${grade}) ลง Supabase แล้ว`, 'success');
+            } else {
+              state.schedules.unshift(sc);
+              showToast(`สร้างห้องสอบ ${code} (${grade}) เรียบร้อย`, 'success');
+            }
+            closeModal();
+            renderApp();
           });
-          showToast(`สร้างตารางสอบใหม่ รหัสห้อง ${code} เรียบร้อย`, 'success');
-          renderApp();
         });
       }
 
@@ -2739,6 +5441,11 @@ create policy "profiles_allowed_users" on public.profiles
           const sCode = document.getElementById('input-student-code').value.trim();
           const rCode = document.getElementById('input-room-code').value.trim().toUpperCase();
           if (!sCode || !rCode) { showToast('กรุณากรอกรหัสนักเรียนและรหัสห้องสอบ', 'warning'); return; }
+          const matched = state.students.find(st => st.code === sCode);
+          if (matched) {
+            state.studentFlow.studentName = matched.name;
+            state.studentFlow.studentEmail = matched.email;
+          }
           state.studentFlow.studentCode = sCode;
           state.studentFlow.roomCode = rCode;
           state.studentFlow.step = 'verify';
@@ -2746,8 +5453,14 @@ create policy "profiles_allowed_users" on public.profiles
         });
       }
 
-      const btnChooseExam = document.getElementById('btn-choose-exam');
-      if (btnChooseExam) btnChooseExam.addEventListener('click', () => { state.studentFlow.step = 'instructions'; renderApp(); });
+      document.querySelectorAll('[data-choose-exam]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.studentFlow.selectedExamId = btn.getAttribute('data-choose-exam');
+          state.studentFlow.roomCode = btn.getAttribute('data-choose-room') || state.studentFlow.roomCode;
+          state.studentFlow.step = 'instructions';
+          renderApp();
+        });
+      });
       const btnBackVerify = document.getElementById('btn-back-verify');
       if (btnBackVerify) btnBackVerify.addEventListener('click', () => { state.studentFlow.step = 'verify'; renderApp(); });
       const btnStartExam = document.getElementById('btn-start-exam');
@@ -2761,6 +5474,7 @@ create policy "profiles_allowed_users" on public.profiles
         btn.addEventListener('click', () => {
           sf.answers[currentQ.id] = parseInt(btn.getAttribute('data-pick-mcq'), 10);
           sf.lastSavedAt = nowTimeStr();
+          sbSaveStudentAttempt({ answers: sf.answers, status: 'taking' });
           renderApp();
         });
       });
