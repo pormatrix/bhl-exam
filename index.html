@@ -2476,6 +2476,10 @@
       schedFilterYear: 'ทั้งหมด',
       studentSearch: '',
       proctorFilter: 'all',
+      proctorRoomFilter: 'ALL',
+      gradingRoomFilter: 'ALL',
+      reportsRoomFilter: 'ALL',
+      rosterByCode: {},
 
       // Student Exam Runtime State
       studentFlow: {
@@ -2727,6 +2731,81 @@ create policy "proctor_logs_policy" on public.proctor_logs
       };
     }
 
+    function ensureRosterMap() {
+      if (state.rosterByCode && Object.keys(state.rosterByCode).length > 0) return state.rosterByCode;
+      const map = {};
+      (state.students || []).forEach(s => {
+        if (!s.fromDb && s.code && s.code !== '-') {
+          map[String(s.code).trim()] = { room: s.room || 'ม.4/1', no: s.no || 0, name: s.name || '' };
+        }
+      });
+      state.rosterByCode = map;
+      return map;
+    }
+
+    function getAvailableRoomCodes() {
+      const set = new Set();
+      (state.schedules || []).forEach(sc => { if (sc.roomCode) set.add(String(sc.roomCode).trim().toUpperCase()); });
+      (state.students || []).forEach(s => { if (s.roomCode) set.add(String(s.roomCode).trim().toUpperCase()); });
+      return Array.from(set).sort();
+    }
+
+    function getRoomCodeLabel(code) {
+      const up = String(code || '').trim().toUpperCase();
+      const sc = (state.schedules || []).find(x => String(x.roomCode || '').trim().toUpperCase() === up);
+      return sc ? `${up} (${sc.grade || ''} • ${sc.subject || ''})` : up;
+    }
+
+    function buildEssaySubmissionsFromAttempts(attRows, scheduleMap) {
+      const essayQs = (state.questions || []).filter(q => q.type === 'pisa_essay');
+      const items = [];
+      (attRows || []).forEach(a => {
+        if (!a.answers || typeof a.answers !== 'object') return;
+        const rCode = String(a.room_code || '').trim().toUpperCase();
+        const sc = scheduleMap[rCode] || null;
+        const rosterInfo = ensureRosterMap()[String(a.student_code || '').trim()];
+        const roomLabel = (rosterInfo && rosterInfo.room) || (sc && sc.grade) || 'ไม่ระบุห้อง';
+        const matchedEssays = essayQs.filter(q => a.answers[q.id] !== undefined && String(a.answers[q.id]).trim() !== '');
+        if (matchedEssays.length === 0) return;
+        matchedEssays.forEach((q, qi) => {
+          const scoreMatch = String(q.stem || '').match(/(\d+(?:\.\d+)?)\s*คะแนน/);
+          const maxScore = scoreMatch ? parseFloat(scoreMatch[1]) : 5;
+          items.push({
+            id: `${a.id}__${q.id}`,
+            attemptId: a.id,
+            questionId: q.id,
+            fromDb: true,
+            roomCode: rCode,
+            room: roomLabel,
+            studentCode: a.student_code || '-',
+            studentName: a.student_name || a.student_email,
+            questionTitle: `${q.subject || ''} ${q.grade || ''}`.trim() + (q.stem ? `: ${String(q.stem).slice(0, 90)}` : ''),
+            rubric: q.rubric || '',
+            answer: String(a.answers[q.id] || ''),
+            maxScore,
+            score: a.essay_score ?? null,
+            comment: ''
+          });
+        });
+      });
+      return items;
+    }
+
+    async function sbUpdateEssayScore(attemptId, scoreVal) {
+      if (!isTeacherAuth()) return { ok: false };
+      const isUuid = /^[0-9a-f-]{36}$/i.test(String(attemptId));
+      if (!isUuid) return { ok: true, localOnly: true };
+      const { error } = await supabaseClient
+        .from('exam_attempts')
+        .update({ essay_score: scoreVal, updated_at: new Date().toISOString() })
+        .eq('id', attemptId);
+      if (error) {
+        showToast('บันทึกคะแนนอัตนัยลง Supabase ไม่สำเร็จ: ' + error.message, 'danger');
+        return { ok: false, error };
+      }
+      return { ok: true };
+    }
+
     async function loadDataFromSupabase(silent = true) {
       if (!state.supabaseCfg.connected || !supabaseClient) return;
       try {
@@ -2776,32 +2855,52 @@ create policy "proctor_logs_policy" on public.proctor_logs
           }));
         }
 
-        // 3. Load student attempts for teacher proctor/grading view
+        // 3. Load ALL student attempts for teacher proctor/grading/reports view (no 50-row cap)
         if (isTeacherAuth()) {
+          const rosterMap = ensureRosterMap();
+          const scheduleMap = {};
+          (state.schedules || []).forEach(sc => {
+            if (sc.roomCode) scheduleMap[String(sc.roomCode).trim().toUpperCase()] = sc;
+          });
           const { data: attRows, error: attErr } = await supabaseClient
             .from('exam_attempts')
             .select('*')
             .order('updated_at', { ascending: false })
-            .limit(50);
+            .range(0, 1999);
 
           if (!attErr && Array.isArray(attRows) && attRows.length > 0) {
-            state.students = attRows.map((a, idx) => ({
-              id: a.id,
-              fromDb: true,
-              no: idx + 1,
-              code: a.student_code || '-',
-              name: a.student_name || a.student_email,
-              room: 'ม.4/1',
-              email: a.student_email,
-              answered: a.answers ? Object.keys(a.answers).length : 0,
-              total: Math.max(a.auto_max || 0, state.questions.filter(q => q.selectedInExam).length || 1),
-              exits: a.violations || 0,
-              status: a.status || 'taking',
-              extraMin: 0,
-              scoreAuto: a.auto_score ?? 0,
-              scoreEssay: a.essay_score ?? null,
-              logs: a.submitted_at ? [`ส่งข้อสอบเมื่อ ${new Date(a.submitted_at).toLocaleString('th-TH')}`] : ['กำลังทำข้อสอบใน Supabase']
-            }));
+            state.students = attRows.map((a, idx) => {
+              const rCode = String(a.room_code || '').trim().toUpperCase();
+              const sc = scheduleMap[rCode] || null;
+              const rosterInfo = rosterMap[String(a.student_code || '').trim()] || null;
+              const realRoom = (rosterInfo && rosterInfo.room) || (sc && sc.grade) || 'ไม่ระบุห้อง';
+              const realNo = (rosterInfo && rosterInfo.no) ? rosterInfo.no : (idx + 1);
+              const qTotal = Number(a.auto_max) > 0
+                ? Number(a.auto_max)
+                : (sc && Number(sc.questionCount) > 0 ? Number(sc.questionCount) : Math.max(a.answers ? Object.keys(a.answers).length : 0, 1));
+              return {
+                id: a.id,
+                fromDb: true,
+                no: realNo,
+                code: a.student_code || '-',
+                name: a.student_name || a.student_email,
+                room: realRoom,
+                roomCode: rCode,
+                email: a.student_email,
+                answers: a.answers || {},
+                answered: a.answers ? Object.keys(a.answers).length : 0,
+                total: qTotal,
+                autoMax: Number(a.auto_max) || 0,
+                exits: a.violations || 0,
+                status: a.status || 'taking',
+                extraMin: 0,
+                scoreAuto: a.auto_score ?? 0,
+                scoreEssay: a.essay_score ?? null,
+                submittedAt: a.submitted_at || null,
+                logs: a.submitted_at ? [`ส่งข้อสอบเมื่อ ${new Date(a.submitted_at).toLocaleString('th-TH')}`] : ['กำลังทำข้อสอบใน Supabase']
+              };
+            });
+            state.essaySubmissions = buildEssaySubmissionsFromAttempts(attRows, scheduleMap);
             state.baseCohortExtra = { taking: 0, submitted: 0, not_started: 0, suspended: 0 };
           }
         }
@@ -2892,6 +2991,28 @@ create policy "proctor_logs_policy" on public.proctor_logs
       if (!state.supabaseCfg.connected || !supabaseClient || !state.supabaseCfg.authEmail) return;
       try {
         const sf = state.studentFlow;
+        const rCode = String(sf.roomCode || '').trim().toUpperCase();
+        const sEmail = String(state.supabaseCfg.authEmail || '').trim().toLowerCase();
+        const storageKey = `bhl_attempt_${rCode}_${sEmail}`;
+        if (!sf.attemptId) {
+          try {
+            const cached = localStorage.getItem(storageKey);
+            if (cached) sf.attemptId = cached;
+          } catch (e) {}
+        }
+        if (!sf.attemptId) {
+          const { data: existingRows } = await supabaseClient
+            .from('exam_attempts')
+            .select('id')
+            .eq('room_code', rCode)
+            .eq('student_email', sEmail)
+            .order('updated_at', { ascending: false })
+            .limit(1);
+          if (Array.isArray(existingRows) && existingRows.length > 0 && existingRows[0].id) {
+            sf.attemptId = existingRows[0].id;
+            try { localStorage.setItem(storageKey, sf.attemptId); } catch (e) {}
+          }
+        }
         if (sf.attemptId) {
           await supabaseClient.from('exam_attempts').update({
             ...payload,
@@ -2899,14 +3020,17 @@ create policy "proctor_logs_policy" on public.proctor_logs
           }).eq('id', sf.attemptId);
         } else {
           const { data, error } = await supabaseClient.from('exam_attempts').insert([{
-            room_code: sf.roomCode,
-            student_email: state.supabaseCfg.authEmail,
+            room_code: rCode,
+            student_email: sEmail,
             student_code: sf.studentCode,
             student_name: sf.studentName,
             ...payload,
             updated_at: new Date().toISOString()
           }]).select().single();
-          if (!error && data && data.id) sf.attemptId = data.id;
+          if (!error && data && data.id) {
+            sf.attemptId = data.id;
+            try { localStorage.setItem(storageKey, sf.attemptId); } catch (e) {}
+          }
         }
         state.supabaseCfg.lastSync = nowTimeStr();
       } catch (e) {}
@@ -3881,8 +4005,22 @@ create policy "proctor_logs_policy" on public.proctor_logs
 
     // 6. Real-time Proctor Room (Spec Section 5)
     function renderTeacherProctor() {
-      const counts = getProctorCounts();
-      const filtered = state.students.filter(s => {
+      const roomCodes = getAvailableRoomCodes();
+      const activeRoom = state.proctorRoomFilter || 'ALL';
+      const roomStudents = activeRoom === 'ALL'
+        ? state.students
+        : state.students.filter(s => String(s.roomCode || '').trim().toUpperCase() === activeRoom);
+      const counts = activeRoom === 'ALL' ? getProctorCounts() : {
+        total: roomStudents.length,
+        taking: roomStudents.filter(s => s.status === 'taking' || s.status === 'warning').length,
+        submitted: roomStudents.filter(s => s.status === 'submitted').length,
+        not_started: roomStudents.filter(s => s.status === 'not_started').length,
+        suspended: roomStudents.filter(s => s.status === 'suspended').length
+      };
+      const activeSched = activeRoom !== 'ALL'
+        ? (state.schedules || []).find(sc => String(sc.roomCode || '').trim().toUpperCase() === activeRoom)
+        : null;
+      const filtered = roomStudents.filter(s => {
         if (state.proctorFilter === 'all') return true;
         if (state.proctorFilter === 'taking') return s.status === 'taking' || s.status === 'warning';
         return s.status === state.proctorFilter;
@@ -3903,11 +4041,15 @@ create policy "proctor_logs_policy" on public.proctor_logs
             <div>
               <div class="flex items-center gap-2 text-xs text-gold-300 font-heading mb-1">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>ห้องควบคุมการสอบแบบ Real-time • รหัสห้อง BIO401</span>
+                <span>ห้องควบคุมการสอบแบบ Real-time • ${activeRoom === 'ALL' ? 'ทุกห้องสอบ' : 'รหัสห้อง ' + escapeHtml(activeRoom)}</span>
               </div>
-              <h2 class="font-heading text-lg sm:text-xl font-bold">วิชาชีววิทยา ม.4 | สอบกลางภาค | 30 ข้อ | 50 นาที</h2>
+              <h2 class="font-heading text-lg sm:text-xl font-bold">${activeSched ? `${escapeHtml(activeSched.subject || '')} ${escapeHtml(activeSched.grade || '')} | ${escapeHtml(activeSched.title || '')} | ${activeSched.questionCount || 0} ข้อ | ${activeSched.durationMin || 50} นาที` : 'ภาพรวมผู้เข้าสอบทุกห้อง (เลือกกรองตามรหัสห้องสอบได้)'}</h2>
             </div>
-            <div class="flex flex-wrap gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="proctor-room-filter" class="px-3 py-2 rounded-xl bg-white/10 border border-white/25 text-white font-heading text-xs sm:text-sm focus:outline-none">
+                <option value="ALL" class="text-slate-900" ${activeRoom === 'ALL' ? 'selected' : ''}>ทุกห้องสอบ (${state.students.length})</option>
+                ${roomCodes.map(rc => `<option value="${escapeHtml(rc)}" class="text-slate-900" ${activeRoom === rc ? 'selected' : ''}>${escapeHtml(getRoomCodeLabel(rc))}</option>`).join('')}
+              </select>
               <button id="btn-broadcast-modal" class="px-3.5 py-2 rounded-xl bg-gold-400 hover:bg-gold-300 text-navy-950 font-heading text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
                 <i data-lucide="megaphone" class="w-4 h-4"></i>
                 ประกาศถึงทั้งห้อง
@@ -3965,6 +4107,7 @@ create policy "proctor_logs_policy" on public.proctor_logs
                         <td class="px-4 py-3 font-medium">${s.no}</td>
                         <td class="px-4 py-3">
                           <div class="font-medium">${escapeHtml(s.name)}</div>
+                          <div class="text-[11px] text-slate-400">${escapeHtml(s.room || '-')}${s.roomCode ? ` • <span class="font-mono">${escapeHtml(s.roomCode)}</span>` : ''}</div>
                           ${s.extraMin > 0 ? `<span class="text-[11px] text-emerald-600 dark:text-emerald-400">+เพิ่มเวลาแล้ว ${s.extraMin} นาที</span>` : ''}
                         </td>
                         <td class="px-4 py-3 min-w-[130px]">
@@ -4008,36 +4151,55 @@ create policy "proctor_logs_policy" on public.proctor_logs
 
     // 7. Grading (Auto + Manual Essay)
     function renderTeacherGrading() {
+      const roomCodes = getAvailableRoomCodes();
+      const activeRoom = state.gradingRoomFilter || 'ALL';
+      const list = (state.essaySubmissions || []).filter(es => {
+        if (activeRoom === 'ALL') return true;
+        return String(es.roomCode || '').trim().toUpperCase() === activeRoom;
+      });
       return `
         <div class="space-y-5">
-          <div>
-            <h2 class="font-heading text-xl font-bold text-navy-900 dark:text-white">ตรวจข้อสอบ (อัตโนมัติ & อัตนัยด้วยตนเอง)</h2>
-            <p class="text-sm text-slate-500 dark:text-slate-400">ข้อสอบปรนัย ถูก–ผิด และจับคู่ ตรวจอัตโนมัติฝั่งเซิร์ฟเวอร์ทันที • ส่วนอัตนัยให้ครูตรวจพร้อมเกณฑ์รูบริก</p>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-heading text-xl font-bold text-navy-900 dark:text-white">ตรวจข้อสอบ (อัตโนมัติ & อัตนัยด้วยตนเอง)</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400">ดึงคำตอบอัตนัยจริงจาก Supabase (exam_attempts.answers) • กดบันทึกคะแนนเพื่ออัปเดต essay_score ทันที</p>
+            </div>
+            <select id="grading-room-filter" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-white dark:bg-navy-900 text-sm font-heading">
+              <option value="ALL" ${activeRoom === 'ALL' ? 'selected' : ''}>ทุกห้องสอบ (${(state.essaySubmissions || []).length} รายการ)</option>
+              ${roomCodes.map(rc => `<option value="${escapeHtml(rc)}" ${activeRoom === rc ? 'selected' : ''}>${escapeHtml(getRoomCodeLabel(rc))}</option>`).join('')}
+            </select>
           </div>
 
           <div class="space-y-4">
-            ${state.essaySubmissions.map(es => `
+            ${list.length === 0 ? `
+              <div class="bg-white dark:bg-navy-900 rounded-2xl p-8 border border-slate-200 dark:border-navy-800 text-center text-sm text-slate-500 dark:text-slate-400">
+                ยังไม่มีคำตอบข้อสอบอัตนัยที่รอตรวจในห้องสอบที่เลือก
+              </div>
+            ` : list.map(es => `
               <div class="bg-white dark:bg-navy-900 rounded-2xl p-5 border border-slate-200 dark:border-navy-800 shadow-sm space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <div class="font-heading font-semibold text-base">${escapeHtml(es.studentName)}</div>
-                    <div class="text-xs text-slate-500 dark:text-slate-400">ข้อที่ 6: สถานการณ์ PISA ผักกาดเหี่ยวหลังใส่ปุ๋ยเคมี (เต็ม ${es.maxScore} คะแนน)</div>
+                    <div class="font-heading font-semibold text-base flex flex-wrap items-center gap-2">
+                      <span>${escapeHtml(es.studentName)}</span>
+                      ${es.room ? `<span class="px-2 py-0.5 rounded-full text-[11px] bg-slate-100 dark:bg-navy-800 text-slate-600 dark:text-slate-300">${escapeHtml(es.room)}</span>` : ''}
+                      ${es.roomCode ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-mono bg-navy-100 dark:bg-navy-800 text-navy-800 dark:text-gold-300">${escapeHtml(es.roomCode)}</span>` : ''}
+                    </div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(es.questionTitle || 'ข้อสอบอัตนัย')} (เต็ม ${es.maxScore} คะแนน)</div>
                   </div>
                   <span class="px-3 py-1 rounded-full text-xs font-heading font-semibold ${es.score !== null ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'}">
                     ${es.score !== null ? `ตรวจแล้ว: ${es.score}/${es.maxScore}` : 'รอครูตรวจ'}
                   </span>
                 </div>
-                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-navy-800 text-sm leading-relaxed border border-slate-200 dark:border-navy-700">
-                  "${escapeHtml(es.answer)}"
-                </div>
+                ${es.rubric ? `<div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200"><strong>เกณฑ์ตรวจ (Rubric):</strong> ${escapeHtml(es.rubric)}</div>` : ''}
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-navy-800 text-sm leading-relaxed border border-slate-200 dark:border-navy-700 whitespace-pre-wrap">${escapeHtml(es.answer)}</div>
                 <div class="grid sm:grid-cols-12 gap-3 items-end">
                   <div class="sm:col-span-3">
                     <label class="block text-xs font-heading text-slate-500 mb-1">คะแนน (0–${es.maxScore})</label>
                     <input type="number" min="0" max="${es.maxScore}" step="0.5" id="grade-score-${es.id}" value="${es.score ?? ''}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-white dark:bg-navy-800 text-sm" />
                   </div>
                   <div class="sm:col-span-6">
-                    <label class="block text-xs font-heading text-slate-500 mb-1">ข้อเสนอแนะถึงนักเรียน</label>
-                    <input type="text" id="grade-comment-${es.id}" value="${escapeHtml(es.comment)}" placeholder="ระบุคำแนะนำเพิ่มเติม..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-white dark:bg-navy-800 text-sm" />
+                    <label class="block text-xs font-heading text-slate-500 mb-1">หมายเหตุ (บันทึกในหน้านี้)</label>
+                    <input type="text" id="grade-comment-${es.id}" value="${escapeHtml(es.comment || '')}" placeholder="ระบุคำแนะนำเพิ่มเติม..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-white dark:bg-navy-800 text-sm" />
                   </div>
                   <div class="sm:col-span-3">
                     <button data-save-grade="${es.id}" class="w-full px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-gold-300 font-heading text-sm font-semibold transition">บันทึกคะแนน</button>
@@ -4160,7 +4322,14 @@ create policy "proctor_logs_policy" on public.proctor_logs
           <div class="grid lg:grid-cols-2 gap-6">
             <!-- Export Panel -->
             <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-navy-800 p-5 space-y-4 shadow-sm">
-              <h3 class="font-heading font-semibold text-base">ส่งออกรายงานผลคะแนน</h3>
+              <h3 class="font-heading font-semibold text-base">ส่งออกรายงานผลคะแนน (แยกห้องสอบได้)</h3>
+              <div>
+                <label class="block text-xs font-heading text-slate-500 mb-1">กรองตามรหัสห้องสอบ</label>
+                <select id="reports-room-filter" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800 text-sm">
+                  <option value="ALL" ${(state.reportsRoomFilter || 'ALL') === 'ALL' ? 'selected' : ''}>ทุกห้องสอบ (${state.students.length} รายการ)</option>
+                  ${getAvailableRoomCodes().map(rc => `<option value="${escapeHtml(rc)}" ${state.reportsRoomFilter === rc ? 'selected' : ''}>${escapeHtml(getRoomCodeLabel(rc))}</option>`).join('')}
+                </select>
+              </div>
               <div class="flex flex-wrap gap-3">
                 <button id="btn-export-scores-csv" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading text-sm flex items-center gap-2 transition">
                   <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
@@ -4172,7 +4341,7 @@ create policy "proctor_logs_policy" on public.proctor_logs
                 </button>
               </div>
               <div class="text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200 dark:border-navy-800">
-                สถาปัตยกรรมเป้าหมาย (Production): React + Tailwind CSS • Supabase (DB + Realtime) • Google Login • Google Drive Backup • IndexedDB Offline Cache
+                คอลัมน์ใน CSV: เลขที่, รหัสนักเรียน, ชื่อ-สกุล, ห้อง, รหัสห้องสอบ, สถานะ, ออกหน้าสอบ, คะแนนปรนัย, คะแนนเต็มปรนัย, คะแนนอัตนัย, คะแนนรวม, เวลาที่ส่ง
               </div>
             </div>
 
@@ -4679,6 +4848,11 @@ create policy "proctor_logs_policy" on public.proctor_logs
 
     function renderStudentReceipt() {
       const sf = state.studentFlow;
+      const activeExamObj = (state.schedules || []).find(ex => ex.id === sf.selectedExamId || String(ex.roomCode || '').trim().toUpperCase() === String(sf.roomCode || '').trim().toUpperCase());
+      const examSubtitle = activeExamObj
+        ? `โรงเรียนบ้านห้วยลาด • วิชา${activeExamObj.subject || ''} ${activeExamObj.grade || ''} (${activeExamObj.title || 'สอบออนไลน์'})`
+        : 'โรงเรียนบ้านห้วยลาด • ระบบสอบออนไลน์';
+      const essayCount = (sf.examQuestions || []).filter(q => q.type === 'pisa_essay').length;
       return `
         <div class="max-w-lg mx-auto px-4 py-10">
           <div class="bg-white dark:bg-navy-900 rounded-3xl border-2 border-gold-400 shadow-xl overflow-hidden">
@@ -4688,15 +4862,16 @@ create policy "proctor_logs_policy" on public.proctor_logs
                 <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> ส่งข้อสอบสำเร็จเรียบร้อย
               </div>
               <h2 class="font-heading text-xl font-bold">หลักฐานการส่งข้อสอบ</h2>
-              <p class="text-xs text-gold-300">โรงเรียนบ้านห้วยลาด • วิชาชีววิทยา ม.4 (สอบกลางภาค)</p>
+              <p class="text-xs text-gold-300">${escapeHtml(examSubtitle)}</p>
             </div>
 
             <div class="p-6 space-y-4 text-sm">
               <div class="space-y-2 border-b border-dashed border-slate-300 dark:border-navy-700 pb-4">
                 <div class="flex justify-between"><span class="text-slate-500">รหัสอ้างอิง</span><strong class="font-mono">${escapeHtml(sf.receiptId)}</strong></div>
+                <div class="flex justify-between"><span class="text-slate-500">รหัสห้องสอบ</span><strong class="font-mono">${escapeHtml(sf.roomCode || '-')}</strong></div>
                 <div class="flex justify-between"><span class="text-slate-500">นักเรียน</span><strong>${escapeHtml(sf.studentName)} (${escapeHtml(sf.studentCode)})</strong></div>
                 <div class="flex justify-between"><span class="text-slate-500">เวลาที่ส่ง</span><strong>${escapeHtml(sf.submittedAt)}</strong></div>
-                <div class="flex justify-between"><span class="text-slate-500">คะแนนตรวจอัตโนมัติ</span><strong class="text-emerald-600 dark:text-emerald-400">${sf.autoScore} / ${sf.autoMax} คะแนน (รอตรวจอัตนัย 1 ข้อ)</strong></div>
+                <div class="flex justify-between"><span class="text-slate-500">คะแนนตรวจอัตโนมัติ</span><strong class="text-emerald-600 dark:text-emerald-400">${sf.autoScore} / ${sf.autoMax} คะแนน${essayCount > 0 ? ` (รอครูตรวจอัตนัย ${essayCount} ข้อ)` : ''}</strong></div>
               </div>
 
               <div class="flex flex-wrap gap-2 justify-center pt-1">
@@ -5702,20 +5877,51 @@ create policy "proctor_logs_policy" on public.proctor_logs
         });
       }
 
-      // Grading save
+      // Room filter dropdowns (Proctor / Grading / Reports)
+      const proctorRoomSel = document.getElementById('proctor-room-filter');
+      if (proctorRoomSel) {
+        proctorRoomSel.addEventListener('change', (e) => {
+          state.proctorRoomFilter = e.target.value;
+          renderApp();
+        });
+      }
+      const gradingRoomSel = document.getElementById('grading-room-filter');
+      if (gradingRoomSel) {
+        gradingRoomSel.addEventListener('change', (e) => {
+          state.gradingRoomFilter = e.target.value;
+          renderApp();
+        });
+      }
+      const reportsRoomSel = document.getElementById('reports-room-filter');
+      if (reportsRoomSel) {
+        reportsRoomSel.addEventListener('change', (e) => {
+          state.reportsRoomFilter = e.target.value;
+          renderApp();
+        });
+      }
+
+      // Grading save (persists essay_score to Supabase)
       document.querySelectorAll('[data-save-grade]').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           const id = btn.getAttribute('data-save-grade');
-          const es = state.essaySubmissions.find(e => e.id === id);
+          const es = (state.essaySubmissions || []).find(e => e.id === id);
           if (!es) return;
           const val = parseFloat(document.getElementById(`grade-score-${id}`).value);
           if (isNaN(val) || val < 0 || val > es.maxScore) {
             showToast(`กรุณากรอกคะแนนระหว่าง 0 ถึง ${es.maxScore}`, 'warning');
             return;
           }
-          es.score = val;
+          if (es.fromDb && es.attemptId) {
+            const res = await sbUpdateEssayScore(es.attemptId, val);
+            if (!res.ok) return;
+            const stu = state.students.find(s => s.id === es.attemptId);
+            if (stu) stu.scoreEssay = val;
+            (state.essaySubmissions || []).forEach(x => { if (x.attemptId === es.attemptId) x.score = val; });
+          } else {
+            es.score = val;
+          }
           es.comment = document.getElementById(`grade-comment-${id}`).value.trim();
-          showToast(`บันทึกคะแนนอัตนัยของ ${es.studentName} (${val}/${es.maxScore}) แล้ว`, 'success');
+          showToast(es.fromDb ? `บันทึกคะแนนอัตนัย ${es.studentName} (${val}/${es.maxScore}) ลง Supabase แล้ว` : `บันทึกคะแนนอัตนัยของ ${es.studentName} (${val}/${es.maxScore}) แล้ว`, 'success');
           renderApp();
         });
       });
@@ -5738,10 +5944,21 @@ create policy "proctor_logs_policy" on public.proctor_logs
       const btnExpScores = document.getElementById('btn-export-scores-csv');
       if (btnExpScores) {
         btnExpScores.addEventListener('click', () => {
-          const rows = [['เลขที่', 'รหัสนักเรียน', 'ชื่อ-สกุล', 'ห้อง', 'สถานะ', 'ออกหน้าสอบ(ครั้ง)', 'คะแนนปรนัย']];
-          state.students.forEach(s => rows.push([s.no, s.code, s.name, s.room, s.status, s.exits, s.scoreAuto ?? '-']));
-          downloadCSV('banhuailat_bio_m4_scores.csv', rows);
-          showToast('ส่งออกคะแนนไฟล์ Excel (.csv) เรียบร้อย', 'success');
+          const activeRoom = state.reportsRoomFilter || 'ALL';
+          const list = activeRoom === 'ALL'
+            ? state.students
+            : state.students.filter(s => String(s.roomCode || '').trim().toUpperCase() === activeRoom);
+          const rows = [['เลขที่', 'รหัสนักเรียน', 'ชื่อ-สกุล', 'ห้อง', 'รหัสห้องสอบ', 'สถานะ', 'ออกหน้าสอบ(ครั้ง)', 'คะแนนปรนัย', 'คะแนนเต็มปรนัย', 'คะแนนอัตนัย', 'คะแนนรวม', 'เวลาที่ส่ง']];
+          list.forEach(s => {
+            const autoS = (s.scoreAuto !== null && s.scoreAuto !== undefined) ? Number(s.scoreAuto) : null;
+            const essayS = (s.scoreEssay !== null && s.scoreEssay !== undefined) ? Number(s.scoreEssay) : null;
+            const totalS = (autoS !== null || essayS !== null) ? (autoS || 0) + (essayS || 0) : '';
+            const subTime = s.submittedAt ? new Date(s.submittedAt).toLocaleString('th-TH') : '';
+            rows.push([s.no, s.code, s.name, s.room, s.roomCode || '', s.status, s.exits, autoS ?? '', s.autoMax ?? '', essayS ?? '', totalS, subTime]);
+          });
+          const fname = `banhuailat_scores_${activeRoom === 'ALL' ? 'all' : activeRoom}.csv`;
+          downloadCSV(fname, rows);
+          showToast(`ส่งออกคะแนน ${list.length} รายการ (${fname}) เรียบร้อย`, 'success');
         });
       }
 
