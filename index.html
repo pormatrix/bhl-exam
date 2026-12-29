@@ -2465,7 +2465,15 @@
 
       // Bank filters
       bankFilterSubject: 'ทั้งหมด',
+      bankFilterGrade: 'ทั้งหมด',
+      bankFilterYear: 'ทั้งหมด',
       bankFilterType: 'ทั้งหมด',
+      builderFilterGrade: 'ทั้งหมด',
+      builderFilterSubject: 'ทั้งหมด',
+      builderFilterYear: 'ทั้งหมด',
+      schedFilterSubject: 'ทั้งหมด',
+      schedFilterGrade: 'ทั้งหมด',
+      schedFilterYear: 'ทั้งหมด',
       studentSearch: '',
       proctorFilter: 'all',
 
@@ -2677,6 +2685,7 @@ create policy "proctor_logs_policy" on public.proctor_logs
         ownerId: 't1',
         subject: row.subject || 'ชีววิทยา',
         grade: row.grade || 'ม.4',
+        academicYear: row.academic_year || ak.academicYear || state.settings.academicYear || '2569',
         unit: row.unit || '',
         type: row.q_type || 'mcq',
         bloom: row.bloom_level || 'เข้าใจ (Understand)',
@@ -2695,7 +2704,7 @@ create policy "proctor_logs_policy" on public.proctor_logs
     }
 
     function mapQuestionToDbRow(q) {
-      const answer_key = {};
+      const answer_key = { academicYear: q.academicYear || state.settings.academicYear || '2569' };
       if (q.type === 'mcq' || q.type === 'image_mcq') answer_key.correctIndex = q.correctIndex ?? 0;
       if (q.type === 'multi_select') answer_key.correctIndices = q.correctIndices || [];
       if (q.type === 'true_false') answer_key.correctBool = !!q.correctBool;
@@ -2755,6 +2764,7 @@ create policy "proctor_logs_policy" on public.proctor_logs
             subject: r.subject || 'ชีววิทยา',
             grade: r.grade || 'ม.4/1',
             roomCode: r.room_code,
+            academicYear: r.academic_year || (r.anti_cheat_rules && r.anti_cheat_rules.academicYear) || state.settings.academicYear || '2569',
             date: r.exam_date || '',
             time: r.exam_time || '',
             durationMin: r.duration_min || 50,
@@ -2852,6 +2862,7 @@ create policy "proctor_logs_policy" on public.proctor_logs
           exam_time: sc.time,
           duration_min: sc.durationMin,
           question_count: sc.questionCount,
+          anti_cheat_rules: { academicYear: sc.academicYear || state.settings.academicYear || '2569' },
           is_active: sc.active
         }])
         .select()
@@ -3074,6 +3085,22 @@ create policy "proctor_logs_policy" on public.proctor_logs
 
     function getCurrentTeacher() {
       return state.teachers.find(t => t.id === state.currentTeacherId) || state.teachers[0];
+    }
+
+    function normalizeStem(text) {
+      return String(text || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    }
+
+    function getDuplicateQuestionIds() {
+      const seen = new Set();
+      const dupIds = [];
+      getTeacherQuestions().forEach(q => {
+        const key = normalizeStem(q.stem);
+        if (!key) return;
+        if (seen.has(key)) dupIds.push(q.id);
+        else seen.add(key);
+      });
+      return dupIds;
     }
 
     function getTeacherQuestions() {
@@ -3512,7 +3539,15 @@ create policy "proctor_logs_policy" on public.proctor_logs
     // 3. Question Bank & AI Assistant
     function renderTeacherBank() {
       const myQs = getTeacherQuestions();
+      const dupIds = getDuplicateQuestionIds();
+      const dupSet = new Set(dupIds);
+      const bankSubjects = ['ทั้งหมด', ...new Set(myQs.map(q => q.subject).filter(Boolean))];
+      const bankGrades = ['ทั้งหมด', 'ม.1', 'ม.2', 'ม.3', 'ม.4', 'ม.5', 'ม.6'];
+      const bankYears = ['ทั้งหมด', ...new Set([state.settings.academicYear || '2569', '2568', '2570', ...myQs.map(q => q.academicYear).filter(Boolean)])];
       const filtered = myQs.filter(q => {
+        if (state.bankFilterSubject !== 'ทั้งหมด' && q.subject !== state.bankFilterSubject) return false;
+        if (state.bankFilterGrade !== 'ทั้งหมด' && !(q.grade || '').startsWith(state.bankFilterGrade)) return false;
+        if (state.bankFilterYear !== 'ทั้งหมด' && String(q.academicYear || state.settings.academicYear || '2569') !== String(state.bankFilterYear)) return false;
         if (state.bankFilterType !== 'ทั้งหมด' && q.type !== state.bankFilterType) return false;
         return true;
       });
@@ -3525,6 +3560,12 @@ create policy "proctor_logs_policy" on public.proctor_logs
               <p class="text-sm text-slate-500 dark:text-slate-400">เจ้าของคลัง: <strong class="text-navy-700 dark:text-gold-300">${escapeHtml(getCurrentTeacher().name)}</strong> • ${isTeacherAuth() ? '<span class="text-emerald-600 dark:text-emerald-400 font-medium">บันทึกตรงลงฐานข้อมูล Supabase จริง</span>' : '<span class="text-amber-600 dark:text-amber-400">ล็อกอิน Google ฝั่งซ้ายเพื่อบันทึกลง Supabase จริง</span>'}</p>
             </div>
             <div class="flex flex-wrap gap-2">
+              ${dupIds.length > 0 ? `
+                <button id="btn-remove-dups" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-heading text-sm font-semibold flex items-center gap-2 shadow-sm transition">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  ลบข้อสอบซ้ำ (${dupIds.length} ข้อ)
+                </button>
+              ` : ''}
               <button id="btn-ai-gen" class="px-4 py-2 rounded-xl bg-gradient-to-r from-gold-500 to-amber-500 hover:from-gold-400 hover:to-amber-400 text-navy-950 font-heading text-sm font-semibold flex items-center gap-2 shadow-sm transition">
                 <i data-lucide="sparkles" class="w-4 h-4"></i>
                 AI ช่วยสร้างข้อสอบ (Word/PDF/PPT)
@@ -3533,6 +3574,28 @@ create policy "proctor_logs_policy" on public.proctor_logs
                 <i data-lucide="plus-circle" class="w-4 h-4"></i>
                 เพิ่มข้อสอบเอง
               </button>
+            </div>
+          </div>
+
+          <!-- Taxonomy Filter Bar (วิชา / ชั้นเรียน / ปีการศึกษา) -->
+          <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-navy-800 p-4 shadow-sm grid sm:grid-cols-3 gap-3">
+            <div>
+              <label for="bank-subject-select" class="block text-[11px] font-heading font-semibold text-slate-500 uppercase mb-1">วิชา</label>
+              <select id="bank-subject-select" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800 text-sm">
+                ${bankSubjects.map(sub => `<option value="${escapeHtml(sub)}" ${state.bankFilterSubject === sub ? 'selected' : ''}>${escapeHtml(sub)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label for="bank-grade-select" class="block text-[11px] font-heading font-semibold text-slate-500 uppercase mb-1">ชั้นเรียน</label>
+              <select id="bank-grade-select" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800 text-sm">
+                ${bankGrades.map(g => `<option value="${g}" ${state.bankFilterGrade === g ? 'selected' : ''}>${g}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label for="bank-year-select" class="block text-[11px] font-heading font-semibold text-slate-500 uppercase mb-1">ปีการศึกษา</label>
+              <select id="bank-year-select" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800 text-sm">
+                ${bankYears.map(yr => `<option value="${escapeHtml(yr)}" ${String(state.bankFilterYear) === String(yr) ? 'selected' : ''}>${yr === 'ทั้งหมด' ? 'ทั้งหมด' : 'ปีการศึกษา ' + escapeHtml(yr)}</option>`).join('')}
+              </select>
             </div>
           </div>
 
@@ -3561,7 +3624,8 @@ create policy "proctor_logs_policy" on public.proctor_logs
                     <span class="px-2.5 py-0.5 rounded-full bg-navy-100 dark:bg-navy-800 text-navy-800 dark:text-gold-300 font-heading font-semibold">${escapeHtml(typeLabel(q.type))}</span>
                     <span class="px-2.5 py-0.5 rounded-full bg-gold-100 dark:bg-gold-900/40 text-gold-800 dark:text-gold-300">${escapeHtml(q.bloom)}</span>
                     <span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-navy-800 text-slate-600 dark:text-slate-300">${escapeHtml(q.indicator)}</span>
-                    <span class="text-slate-500 dark:text-slate-400">${escapeHtml(q.subject)} ${escapeHtml(q.grade)} • ${escapeHtml(q.unit)}</span>
+                    <span class="text-slate-500 dark:text-slate-400">${escapeHtml(q.subject)} ${escapeHtml(q.grade)} • ปี ${escapeHtml(q.academicYear || state.settings.academicYear || '2569')}</span>
+                    ${dupSet.has(q.id) ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300 font-heading font-semibold">⚠ ซ้ำ</span>' : ''}
                   </div>
                   <button data-del-q="${q.id}" class="text-xs text-rose-600 hover:text-rose-700 dark:text-rose-400 flex items-center gap-1">
                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> ลบ
@@ -3587,45 +3651,105 @@ create policy "proctor_logs_policy" on public.proctor_logs
       `;
     }
 
-    // 4. Exam Builder & Anti-Cheat Settings
+    // 4. Exam Builder & Anti-Cheat Settings (Grouped by Grade & Subject)
     function renderTeacherBuilder() {
       const myQs = getTeacherQuestions();
-      const selectedCount = myQs.filter(q => q.selectedInExam).length;
+      const subjects = ['ทั้งหมด', ...new Set(myQs.map(q => q.subject).filter(Boolean))];
+      const grades = ['ทั้งหมด', 'ม.1', 'ม.2', 'ม.3', 'ม.4', 'ม.5', 'ม.6'];
+      const years = ['ทั้งหมด', ...new Set([state.settings.academicYear || '2569', '2568', '2570', ...myQs.map(q => q.academicYear).filter(Boolean)])];
+
+      const filteredQs = myQs.filter(q => {
+        const gMatch = state.builderFilterGrade === 'ทั้งหมด' || (q.grade || '').startsWith(state.builderFilterGrade);
+        const sMatch = state.builderFilterSubject === 'ทั้งหมด' || q.subject === state.builderFilterSubject;
+        const yMatch = state.builderFilterYear === 'ทั้งหมด' || String(q.academicYear || state.settings.academicYear || '2569') === String(state.builderFilterYear);
+        return gMatch && sMatch && yMatch;
+      });
+      const selectedInView = filteredQs.filter(q => q.selectedInExam).length;
+      const totalSelected = myQs.filter(q => q.selectedInExam).length;
       const ac = state.settings.antiCheatRules;
 
       return `
         <div class="space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="font-heading text-xl font-bold text-navy-900 dark:text-white">สร้างชุดข้อสอบ & ตั้งค่าป้องกันการทุจริต</h2>
-              <p class="text-sm text-slate-500 dark:text-slate-400">เลือกข้อสอบเองหรือสุ่มจากคลัง พร้อมกำหนดกติกา Chromebook</p>
+              <h2 class="font-heading text-xl font-bold text-navy-900 dark:text-white">สร้างชุดข้อสอบ (แยกระดับชั้น & ชื่อวิชา)</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400">กรองเลือกเฉพาะระดับชั้นและวิชาที่ต้องการออกสอบ • เลือกอยู่ ${selectedInView}/${filteredQs.length} ข้อ (รวมทุกวิชา ${totalSelected} ข้อ)</p>
             </div>
-            <button id="btn-random-pick" class="px-4 py-2 rounded-xl bg-gold-400 hover:bg-gold-300 text-navy-950 font-heading text-sm font-semibold flex items-center gap-2 transition">
-              <i data-lucide="shuffle" class="w-4 h-4"></i>
-              สุ่มข้อสอบจากคลังอัตโนมัติ
-            </button>
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-random-pick" class="px-4 py-2 rounded-xl bg-gold-400 hover:bg-gold-300 text-navy-950 font-heading text-sm font-semibold flex items-center gap-2 transition">
+                <i data-lucide="shuffle" class="w-4 h-4"></i>
+                สุ่มจากชุดที่กรอง
+              </button>
+              <button id="btn-builder-to-schedule" class="px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-gold-300 font-heading text-sm font-semibold flex items-center gap-2 transition">
+                <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                เปิดห้องสอบจากชุดนี้
+              </button>
+            </div>
+          </div>
+
+          <!-- Grade & Subject Filter Bar -->
+          <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-navy-800 p-4 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex-1 min-w-[160px]">
+                <label class="block text-[11px] font-heading font-semibold text-slate-500 uppercase mb-1">ระดับชั้น</label>
+                <div class="flex flex-wrap gap-1.5">
+                  ${grades.map(g => {
+                    const active = state.builderFilterGrade === g;
+                    const cnt = g === 'ทั้งหมด' ? myQs.length : myQs.filter(q => (q.grade || '').startsWith(g)).length;
+                    return `<button data-bgrade="${g}" class="px-3 py-1.5 rounded-lg text-xs font-heading transition ${active ? 'bg-navy-800 text-gold-300 dark:bg-gold-400 dark:text-navy-950 font-semibold' : 'bg-slate-100 dark:bg-navy-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-navy-700'}">${g} (${cnt})</button>`;
+                  }).join('')}
+                </div>
+              </div>
+              <div class="min-w-[170px]">
+                <label for="builder-subject-select" class="block text-[11px] font-heading font-semibold text-slate-500 uppercase mb-1">วิชา</label>
+                <select id="builder-subject-select" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800 text-sm">
+                  ${subjects.map(sub => `<option value="${escapeHtml(sub)}" ${state.builderFilterSubject === sub ? 'selected' : ''}>${escapeHtml(sub)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="min-w-[150px]">
+                <label for="builder-year-select" class="block text-[11px] font-heading font-semibold text-slate-500 uppercase mb-1">ปีการศึกษา</label>
+                <select id="builder-year-select" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800 text-sm">
+                  ${years.map(yr => `<option value="${escapeHtml(yr)}" ${String(state.builderFilterYear) === String(yr) ? 'selected' : ''}>${yr === 'ทั้งหมด' ? 'ทั้งหมด' : 'ปี ' + escapeHtml(yr)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-navy-800 text-xs">
+              <button id="btn-builder-select-all" class="px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-300 font-heading font-semibold">เลือกทั้งหมดที่กรองอยู่</button>
+              <button id="btn-builder-clear-all" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-navy-800 dark:text-slate-300 font-heading font-semibold">ล้างการเลือกที่กรองอยู่</button>
+            </div>
           </div>
 
           <div class="grid lg:grid-cols-12 gap-6">
             <!-- Question Selection -->
             <div class="lg:col-span-7 bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-navy-800 p-5 space-y-3 shadow-sm">
               <div class="flex items-center justify-between">
-                <h3 class="font-heading font-semibold text-base">ข้อสอบในชุดนี้ (${selectedCount} / ${myQs.length} ข้อ)</h3>
-                <span class="text-xs text-emerald-600 dark:text-emerald-400">เฉลยถูกแยกเก็บฝั่งเซิร์ฟเวอร์</span>
+                <h3 class="font-heading font-semibold text-base">
+                  ชุดข้อสอบ: ${escapeHtml(state.builderFilterSubject === 'ทั้งหมด' ? 'ทุกวิชา' : state.builderFilterSubject)} • ${escapeHtml(state.builderFilterGrade === 'ทั้งหมด' ? 'ทุกระดับชั้น' : state.builderFilterGrade)} (${selectedInView} / ${filteredQs.length} ข้อ)
+                </h3>
+                <span class="text-xs text-emerald-600 dark:text-emerald-400">เฉลยแยกเก็บฝั่งเซิร์ฟเวอร์</span>
               </div>
               <div class="space-y-2">
-                ${myQs.map(q => `
-                  <label class="flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition ${
+                ${filteredQs.length === 0 ? `
+                  <div class="p-8 text-center rounded-xl bg-slate-50 dark:bg-navy-800/60 text-sm text-slate-500">
+                    ยังไม่มีข้อสอบในระดับชั้นและวิชานี้ — ไปเพิ่มข้อสอบได้ที่เมนู <strong>คลังข้อสอบ & AI</strong>
+                  </div>
+                ` : filteredQs.map(q => `
+                  <div class="flex items-start gap-3 p-3 rounded-xl border transition ${
                     q.selectedInExam
                       ? 'border-gold-400 bg-gold-50/50 dark:bg-gold-900/10'
                       : 'border-slate-200 dark:border-navy-700 hover:bg-slate-50 dark:hover:bg-navy-800'
                   }">
-                    <input type="checkbox" data-toggle-exam-q="${q.id}" ${q.selectedInExam ? 'checked' : ''} class="mt-1 w-4 h-4 accent-navy-800" />
-                    <div class="text-sm">
+                    <input type="checkbox" data-toggle-exam-q="${q.id}" ${q.selectedInExam ? 'checked' : ''} class="mt-1 w-4 h-4 accent-navy-800 cursor-pointer shrink-0" />
+                    <div class="text-sm flex-1 min-w-0">
+                      <div class="flex flex-wrap items-center gap-1.5 mb-0.5 text-[11px]">
+                        <span class="px-2 py-0.5 rounded-full bg-navy-100 dark:bg-navy-800 text-navy-800 dark:text-gold-300 font-heading font-semibold">${escapeHtml(q.grade || 'ม.4')}</span>
+                        <span class="px-2 py-0.5 rounded-full bg-gold-100 dark:bg-gold-900/40 text-gold-800 dark:text-gold-300">${escapeHtml(q.subject || 'ชีววิทยา')}</span>
+                      </div>
                       <div class="font-medium">${escapeHtml(q.stem)}</div>
                       <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(typeLabel(q.type))} • ${escapeHtml(q.bloom)}</div>
                     </div>
-                  </label>
+                    <button type="button" data-del-q="${q.id}" class="shrink-0 px-2 py-1 rounded-lg text-xs text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40 transition" title="ลบข้อสอบนี้">ลบ</button>
+                  </div>
                 `).join('')}
               </div>
             </div>
@@ -3673,12 +3797,22 @@ create policy "proctor_logs_policy" on public.proctor_logs
 
     // 5. Schedule
     function renderTeacherSchedule() {
+      const sSubjects = ['ทั้งหมด', ...new Set(state.schedules.map(sc => sc.subject).filter(Boolean))];
+      const sGrades = ['ทั้งหมด', 'ม.1', 'ม.2', 'ม.3', 'ม.4', 'ม.5', 'ม.6'];
+      const sYears = ['ทั้งหมด', ...new Set([state.settings.academicYear || '2569', '2568', '2570', ...state.schedules.map(sc => sc.academicYear).filter(Boolean)])];
+      const filteredScheds = state.schedules.filter(sc => {
+        if (state.schedFilterSubject !== 'ทั้งหมด' && sc.subject !== state.schedFilterSubject) return false;
+        if (state.schedFilterGrade !== 'ทั้งหมด' && !(sc.grade || '').startsWith(state.schedFilterGrade)) return false;
+        if (state.schedFilterYear !== 'ทั้งหมด' && String(sc.academicYear || state.settings.academicYear || '2569') !== String(state.schedFilterYear)) return false;
+        return true;
+      });
+
       return `
         <div class="space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="font-heading text-xl font-bold text-navy-900 dark:text-white">จัดตารางสอบและเปิดห้องสอบ</h2>
-              <p class="text-sm text-slate-500 dark:text-slate-400">กำหนดวัน เวลา ระยะเวลาสอบ และรหัสเข้าห้องสอบ • ${isTeacherAuth() ? '<span class="text-emerald-600 dark:text-emerald-400 font-medium">ซิงก์กับตาราง exams ใน Supabase แล้ว</span>' : '<span class="text-amber-600 dark:text-amber-400">ล็อกอินครูเพื่อเปิดห้องสอบจริง</span>'}</p>
+              <p class="text-sm text-slate-500 dark:text-slate-400">แยกตามวิชา ชั้นเรียน และปีการศึกษา • ${isTeacherAuth() ? '<span class="text-emerald-600 dark:text-emerald-400 font-medium">ซิงก์กับตาราง exams ใน Supabase แล้ว</span>' : '<span class="text-amber-600 dark:text-amber-400">ล็อกอินครูเพื่อเปิดห้องสอบจริง</span>'}</p>
             </div>
             <button id="btn-add-schedule" class="px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-gold-300 font-heading text-sm font-medium flex items-center gap-2 transition">
               <i data-lucide="calendar-plus" class="w-4 h-4"></i>
@@ -3686,8 +3820,29 @@ create policy "proctor_logs_policy" on public.proctor_logs
             </button>
           </div>
 
+          <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-navy-800 p-4 shadow-sm grid sm:grid-cols-3 gap-3">
+            <div>
+              <label for="sched-subject-select" class="block text-[11px] font-heading font-semibold text-slate-500 uppercase mb-1">วิชา</label>
+              <select id="sched-subject-select" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800 text-sm">
+                ${sSubjects.map(sub => `<option value="${escapeHtml(sub)}" ${state.schedFilterSubject === sub ? 'selected' : ''}>${escapeHtml(sub)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label for="sched-grade-select" class="block text-[11px] font-heading font-semibold text-slate-500 uppercase mb-1">ชั้นเรียน</label>
+              <select id="sched-grade-select" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800 text-sm">
+                ${sGrades.map(g => `<option value="${g}" ${state.schedFilterGrade === g ? 'selected' : ''}>${g}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label for="sched-year-select" class="block text-[11px] font-heading font-semibold text-slate-500 uppercase mb-1">ปีการศึกษา</label>
+              <select id="sched-year-select" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800 text-sm">
+                ${sYears.map(yr => `<option value="${escapeHtml(yr)}" ${String(state.schedFilterYear) === String(yr) ? 'selected' : ''}>${yr === 'ทั้งหมด' ? 'ทั้งหมด' : 'ปีการศึกษา ' + escapeHtml(yr)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
           <div class="grid md:grid-cols-2 gap-4">
-            ${state.schedules.map(sc => `
+            ${filteredScheds.length === 0 ? `<div class="md:col-span-2 p-8 text-center rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800 text-sm text-slate-500">ไม่พบห้องสอบที่ตรงกับเงื่อนไขที่เลือก</div>` : filteredScheds.map(sc => `
               <div class="bg-white dark:bg-navy-900 rounded-2xl p-5 border border-slate-200 dark:border-navy-800 shadow-sm space-y-3">
                 <div class="flex items-start justify-between gap-2">
                   <div>
@@ -3702,8 +3857,8 @@ create policy "proctor_logs_policy" on public.proctor_logs
                   </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2 text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-navy-800/60 p-3 rounded-xl">
-                  <div>ระดับชั้น: <strong>${escapeHtml(sc.grade)}</strong></div>
-                  <div>จำนวนข้อ: <strong>${sc.questionCount} ข้อ</strong></div>
+                  <div>ชั้น/วิชา: <strong>${escapeHtml(sc.grade)} • ${escapeHtml(sc.subject || 'ชีววิทยา')}</strong></div>
+                  <div>ปีการศึกษา: <strong>${escapeHtml(sc.academicYear || state.settings.academicYear || '2569')}</strong> (${sc.questionCount} ข้อ)</div>
                   <div>วันที่: <strong>${escapeHtml(sc.date)}</strong></div>
                   <div>เวลา: <strong>${escapeHtml(sc.time)} (${sc.durationMin} นาที)</strong></div>
                 </div>
@@ -4897,6 +5052,22 @@ create policy "proctor_logs_policy" on public.proctor_logs
         });
       }
 
+      // Question Bank taxonomy filters (วิชา / ชั้นเรียน / ปีการศึกษา)
+      const bBankSub = document.getElementById('bank-subject-select');
+      if (bBankSub) bBankSub.addEventListener('change', (e) => { state.bankFilterSubject = e.target.value; renderApp(); });
+      const bBankGr = document.getElementById('bank-grade-select');
+      if (bBankGr) bBankGr.addEventListener('change', (e) => { state.bankFilterGrade = e.target.value; renderApp(); });
+      const bBankYr = document.getElementById('bank-year-select');
+      if (bBankYr) bBankYr.addEventListener('change', (e) => { state.bankFilterYear = e.target.value; renderApp(); });
+
+      // Schedule taxonomy filters (วิชา / ชั้นเรียน / ปีการศึกษา)
+      const sSchSub = document.getElementById('sched-subject-select');
+      if (sSchSub) sSchSub.addEventListener('change', (e) => { state.schedFilterSubject = e.target.value; renderApp(); });
+      const sSchGr = document.getElementById('sched-grade-select');
+      if (sSchGr) sSchGr.addEventListener('change', (e) => { state.schedFilterGrade = e.target.value; renderApp(); });
+      const sSchYr = document.getElementById('sched-year-select');
+      if (sSchYr) sSchYr.addEventListener('change', (e) => { state.schedFilterYear = e.target.value; renderApp(); });
+
       // Question Bank filters & AI Generator
       document.querySelectorAll('[data-qfilter]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -4904,6 +5075,38 @@ create policy "proctor_logs_policy" on public.proctor_logs
           renderApp();
         });
       });
+
+      const btnRemoveDups = document.getElementById('btn-remove-dups');
+      if (btnRemoveDups) {
+        btnRemoveDups.addEventListener('click', () => {
+          const dupIds = getDuplicateQuestionIds();
+          if (dupIds.length === 0) { showToast('ไม่พบข้อสอบซ้ำในคลัง', 'info'); return; }
+          openModal(`
+            <div class="bg-white dark:bg-navy-900 rounded-2xl max-w-md w-full p-6 border-t-4 border-rose-500 shadow-2xl space-y-4">
+              <h3 class="font-heading text-lg font-bold text-rose-600 dark:text-rose-400">ยืนยันลบข้อสอบซ้ำ ${dupIds.length} ข้อ</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300">ระบบจะเก็บข้อสอบที่ไม่ซ้ำไว้ 1 ข้อต่อคำถาม และลบเฉพาะข้อที่คำถามซ้ำกันออกจากคลัง${isTeacherAuth() ? 'และฐานข้อมูล Supabase' : ''}</p>
+              <div class="flex justify-end gap-2">
+                <button id="modal-close-btn" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-navy-700 text-sm">ยกเลิก</button>
+                <button id="confirm-remove-dups" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-heading text-sm font-semibold">ลบข้อสอบซ้ำเลย</button>
+              </div>
+            </div>
+          `);
+          bindModalClose();
+          document.getElementById('confirm-remove-dups').addEventListener('click', async () => {
+            let deleted = 0;
+            for (const id of dupIds) {
+              const ok = await sbDeleteQuestion(id);
+              if (ok) {
+                state.questions = state.questions.filter(q => q.id !== id);
+                deleted++;
+              }
+            }
+            closeModal();
+            showToast(`ลบข้อสอบซ้ำออกเรียบร้อยแล้ว ${deleted} ข้อ`, 'success');
+            renderApp();
+          });
+        });
+      }
 
       document.querySelectorAll('[data-del-q]').forEach(btn => {
         btn.addEventListener('click', async () => {
@@ -4987,6 +5190,7 @@ create policy "proctor_logs_policy" on public.proctor_logs
                   ownerId: state.currentTeacherId,
                   subject: item.subject || 'ชีววิทยา',
                   grade: item.grade || 'ม.4',
+                  academicYear: String(item.academicYear || state.settings.academicYear || '2569'),
                   unit: item.unit || 'นำเข้าจาก Gemini Pro',
                   type: 'mcq',
                   bloom: item.bloom || 'เข้าใจ (Understand)',
@@ -5029,6 +5233,18 @@ create policy "proctor_logs_policy" on public.proctor_logs
             <div class="bg-white dark:bg-navy-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
               <h3 class="font-heading text-lg font-bold">เพิ่มข้อสอบปรนัยเข้าคลัง</h3>
               <div class="space-y-2.5 text-sm">
+                <div class="grid grid-cols-3 gap-2">
+                  <select id="new-q-grade" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800">
+                    <option value="ม.1">ม.1</option>
+                    <option value="ม.2">ม.2</option>
+                    <option value="ม.3">ม.3</option>
+                    <option value="ม.4" selected>ม.4</option>
+                    <option value="ม.5">ม.5</option>
+                    <option value="ม.6">ม.6</option>
+                  </select>
+                  <input id="new-q-subject" type="text" value="ชีววิทยา" placeholder="ชื่อวิชา" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
+                  <input id="new-q-year" type="text" value="${escapeHtml(state.settings.academicYear || '2569')}" placeholder="ปีการศึกษา" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
+                </div>
                 <input id="new-q-stem" type="text" placeholder="พิมพ์คำถาม..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
                 <input id="new-q-c1" type="text" placeholder="ตัวเลือก ก (คำตอบที่ถูก)" class="w-full px-3 py-2 rounded-xl border border-emerald-400 bg-emerald-50/40 dark:bg-navy-800" />
                 <input id="new-q-c2" type="text" placeholder="ตัวเลือก ข" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
@@ -5045,9 +5261,12 @@ create policy "proctor_logs_policy" on public.proctor_logs
           document.getElementById('confirm-add-q').addEventListener('click', async () => {
             const stem = document.getElementById('new-q-stem').value.trim();
             if (!stem) { showToast('กรุณากรอกคำถาม', 'warning'); return; }
+            const qGrade = document.getElementById('new-q-grade').value || 'ม.4';
+            const qSubject = document.getElementById('new-q-subject').value.trim() || 'ชีววิทยา';
+            const qYear = document.getElementById('new-q-year').value.trim() || state.settings.academicYear || '2569';
             const qObj = {
-              id: 'q' + Date.now(), ownerId: state.currentTeacherId, subject: 'ชีววิทยา', grade: 'ม.4',
-              unit: 'หน่วยที่ 2 เซลล์ของสิ่งมีชีวิต', type: 'mcq', bloom: 'เข้าใจ (Understand)', indicator: 'ว 1.2 ม.4/1',
+              id: 'q' + Date.now(), ownerId: state.currentTeacherId, subject: qSubject, grade: qGrade, academicYear: qYear,
+              unit: `${qSubject} ${qGrade}`, type: 'mcq', bloom: 'เข้าใจ (Understand)', indicator: '',
               stem,
               choices: [
                 document.getElementById('new-q-c1').value.trim() || 'ตัวเลือก ก',
@@ -5092,12 +5311,91 @@ create policy "proctor_logs_policy" on public.proctor_logs
         });
       });
 
+      document.querySelectorAll('[data-bgrade]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.builderFilterGrade = btn.getAttribute('data-bgrade');
+          renderApp();
+        });
+      });
+
+      const bSubSel = document.getElementById('builder-subject-select');
+      if (bSubSel) {
+        bSubSel.addEventListener('change', (e) => {
+          state.builderFilterSubject = e.target.value;
+          renderApp();
+        });
+      }
+
+      const bYrSel = document.getElementById('builder-year-select');
+      if (bYrSel) {
+        bYrSel.addEventListener('change', (e) => {
+          state.builderFilterYear = e.target.value;
+          renderApp();
+        });
+      }
+
+      const getFilteredBuilderQs = () => getTeacherQuestions().filter(q => {
+        const gMatch = state.builderFilterGrade === 'ทั้งหมด' || (q.grade || '').startsWith(state.builderFilterGrade);
+        const sMatch = state.builderFilterSubject === 'ทั้งหมด' || q.subject === state.builderFilterSubject;
+        const yMatch = state.builderFilterYear === 'ทั้งหมด' || String(q.academicYear || state.settings.academicYear || '2569') === String(state.builderFilterYear);
+        return gMatch && sMatch && yMatch;
+      });
+
+      const btnSelectAll = document.getElementById('btn-builder-select-all');
+      if (btnSelectAll) {
+        btnSelectAll.addEventListener('click', async () => {
+          const list = getFilteredBuilderQs();
+          for (const q of list) {
+            q.selectedInExam = true;
+            await sbToggleQuestionSelected(q.id, true);
+          }
+          showToast(`เลือกข้อสอบทั้งหมด ${list.length} ข้อในชุดนี้แล้ว`, 'success');
+          renderApp();
+        });
+      }
+
+      const btnClearAll = document.getElementById('btn-builder-clear-all');
+      if (btnClearAll) {
+        btnClearAll.addEventListener('click', async () => {
+          const list = getFilteredBuilderQs();
+          for (const q of list) {
+            q.selectedInExam = false;
+            await sbToggleQuestionSelected(q.id, false);
+          }
+          showToast(`ล้างการเลือก ${list.length} ข้อในชุดนี้แล้ว`, 'info');
+          renderApp();
+        });
+      }
+
       const btnRandomPick = document.getElementById('btn-random-pick');
       if (btnRandomPick) {
-        btnRandomPick.addEventListener('click', () => {
-          getTeacherQuestions().forEach(q => { q.selectedInExam = Math.random() > 0.25; });
-          showToast('สุ่มเลือกข้อสอบจากคลังเรียบร้อย', 'success');
+        btnRandomPick.addEventListener('click', async () => {
+          const list = getFilteredBuilderQs();
+          for (const q of list) {
+            const pick = Math.random() > 0.25;
+            q.selectedInExam = pick;
+            await sbToggleQuestionSelected(q.id, pick);
+          }
+          showToast(`สุ่มเลือกข้อสอบจากชุดที่กรอง (${list.length} ข้อ) เรียบร้อย`, 'success');
           renderApp();
+        });
+      }
+
+      const btnBuilderToSched = document.getElementById('btn-builder-to-schedule');
+      if (btnBuilderToSched) {
+        btnBuilderToSched.addEventListener('click', () => {
+          state.teacherMenu = 'schedule';
+          renderApp();
+          const addBtn = document.getElementById('btn-add-schedule');
+          if (addBtn) {
+            addBtn.click();
+            const gradeSel = document.getElementById('sc-grade');
+            const subInp = document.getElementById('sc-subject');
+            if (gradeSel && state.builderFilterGrade !== 'ทั้งหมด') gradeSel.value = state.builderFilterGrade + '/1';
+            if (subInp && state.builderFilterSubject !== 'ทั้งหมด') subInp.value = state.builderFilterSubject;
+            const yrInp = document.getElementById('sc-year');
+            if (yrInp && state.builderFilterYear !== 'ทั้งหมด') yrInp.value = state.builderFilterYear;
+          }
         });
       }
 
@@ -5129,10 +5427,14 @@ create policy "proctor_logs_policy" on public.proctor_logs
                   <label class="block text-xs font-heading text-slate-500 mb-1">ชื่อการสอบ</label>
                   <input id="sc-title" type="text" value="สอบเก็บคะแนน" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
                 </div>
-                <div class="grid grid-cols-2 gap-2.5">
+                <div class="grid grid-cols-3 gap-2">
                   <div>
                     <label class="block text-xs font-heading text-slate-500 mb-1">วิชา</label>
                     <input id="sc-subject" type="text" value="ชีววิทยา" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-heading text-slate-500 mb-1">ปีการศึกษา</label>
+                    <input id="sc-year" type="text" value="${escapeHtml(state.settings.academicYear || '2569')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-800" />
                   </div>
                   <div>
                     <label class="block text-xs font-heading text-slate-500 mb-1">ระดับชั้น</label>
@@ -5177,13 +5479,14 @@ create policy "proctor_logs_policy" on public.proctor_logs
           document.getElementById('confirm-add-sched').addEventListener('click', async () => {
             const title = document.getElementById('sc-title').value.trim() || 'สอบเก็บคะแนน';
             const subject = document.getElementById('sc-subject').value.trim() || 'ชีววิทยา';
+            const academicYear = document.getElementById('sc-year').value.trim() || state.settings.academicYear || '2569';
             const grade = document.getElementById('sc-grade').value;
             const date = document.getElementById('sc-date').value || today;
             const time = document.getElementById('sc-time').value.trim() || '09:00 - 09:50';
             const durationMin = parseInt(document.getElementById('sc-dur').value, 10) || 50;
             const code = (document.getElementById('sc-code').value.trim() || defaultCode).toUpperCase();
             const qCount = state.questions.filter(q => q.selectedInExam).length;
-            const sc = { id: 'ex' + Date.now(), title: `${title} ${subject} ${grade}`, subject, grade, roomCode: code, date, time, durationMin, questionCount: qCount, active: true, ownerId: state.currentTeacherId };
+            const sc = { id: 'ex' + Date.now(), title: `${title} ${subject} ${grade}`, subject, grade, academicYear, roomCode: code, date, time, durationMin, questionCount: qCount, active: true, ownerId: state.currentTeacherId };
             if (isTeacherAuth()) {
               const res = await sbInsertSchedule(sc);
               if (!res.ok) return;
